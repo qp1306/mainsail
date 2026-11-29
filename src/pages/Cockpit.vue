@@ -10,6 +10,8 @@
                 @click="selectTab(item.id)">
                 {{ item.title }}
             </button>
+            <!-- carriage switch on/off (pick-up check, runout), on every tab -->
+            <cxm-sensor-toggles />
         </div>
 
         <cxm-recovery v-if="shownTab === 'recovery'" />
@@ -50,13 +52,15 @@
 // CXM Cockpit: toolchanger overview next to Mainsail's own print status, controls and console.
 // Temperatures sit under the toolhead. The Control tab holds Mainsail's extruder, fan and
 // machine-limit panels. A red Recovery tab appears while CXM needs help (see CxmRecoveryWatcher);
-// it is selected once per problem, never saved as the remembered tab.
+// it is selected once per problem, never saved as the remembered tab. The carriage switch
+// toggles (pick-up check, runout) sit at the right end of the tab bar.
 import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import CxmRecovery from '@/components/cxm/CxmRecovery.vue'
 import CxmHotendTiles from '@/components/cxm/CxmHotendTiles.vue'
 import CxmFilamentChange from '@/components/cxm/CxmFilamentChange.vue'
+import CxmSensorToggles from '@/components/cxm/CxmSensorToggles.vue'
 import { cxmRecovery } from '@/components/cxm/recoveryStore'
 import CxmToolsPanel from '@/components/panels/Cxm/CxmToolsPanel.vue'
 import CxmGantryPanel from '@/components/panels/Cxm/CxmGantryPanel.vue'
@@ -83,6 +87,7 @@ function loadTab(): string {
         CxmRecovery,
         CxmHotendTiles,
         CxmFilamentChange,
+        CxmSensorToggles,
         // the full Mainsail Console, Heightmap and Machine pages, loaded only when their tab is opened
         PageConsole: () => import('@/pages/Console.vue'),
         PageHeightmap: () => import('@/pages/Heightmap.vue'),
@@ -147,6 +152,7 @@ export default class PageCockpit extends Mixins(BaseMixin) {
 <style scoped>
 .cxm-tabs {
     display: flex;
+    align-items: center;
     gap: 6px;
     border-bottom: 1px solid #263045;
     overflow-x: auto;
