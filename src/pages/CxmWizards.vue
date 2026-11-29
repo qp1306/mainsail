@@ -98,6 +98,36 @@
                         class="cxm-wiz-field ml-2" />
                 </div>
 
+                <div v-if="wizard === 'carto'" class="cxm-wiz-opts">
+                    <span class="cxm-wiz-opt-lbl">What changed</span>
+                    <button
+                        type="button"
+                        :class="['cxm-chip', { 'cxm-chip-on': cartoFull }]"
+                        @click="setCartoFull(true)">
+                        Cartographer or its mount
+                    </button>
+                    <button
+                        type="button"
+                        :class="['cxm-chip', { 'cxm-chip-on': !cartoFull }]"
+                        @click="setCartoFull(false)">
+                        Hotend / mount / first layer
+                    </button>
+                    <v-text-field
+                        v-model="cartoBed"
+                        label="Bed °C"
+                        outlined
+                        dense
+                        hide-details
+                        class="cxm-wiz-field ml-2" />
+                    <v-text-field
+                        v-model="cartoTemp"
+                        label="T0 print °C"
+                        outlined
+                        dense
+                        hide-details
+                        class="cxm-wiz-field ml-2" />
+                </div>
+
                 <div v-if="unavailable" class="cxm-wiz-empty">{{ unavailable }}</div>
                 <div v-else class="cxm-steps">
                     <div
@@ -143,6 +173,17 @@
                     <div class="cxm-wiz-panel cxm-wiz-picture pa-3 mb-3 mb-md-6">
                         <cxm-wizard-graphic :scene="current.scene" :tool-numbers="toolNumbers" :colors="colors" />
                         <p class="cxm-wiz-caption">{{ current.caption }}</p>
+                        <div v-if="current.pick" class="cxm-wiz-opts mb-3">
+                            <span class="cxm-wiz-opt-lbl">Best square</span>
+                            <button
+                                v-for="k in [-2, -1, 0, 1, 2]"
+                                :key="k"
+                                type="button"
+                                :class="['cxm-chip', { 'cxm-chip-on': picks[current.pick.key] === k }]"
+                                @click="pickSquare(current.pick.key, k)">
+                                {{ k + 3 }} tick{{ k + 3 > 1 ? 's' : '' }} · {{ fmtDelta(k * current.pick.step) }}
+                            </button>
+                        </div>
                         <div v-if="current.command" class="cxm-preview mb-3">
                             <small>WILL SEND</small>
                             <code>{{ current.command }}</code>
@@ -204,7 +245,16 @@ import CxmWizardGraphic from '@/components/cxm/CxmWizardGraphic.vue'
 import { WizardScene } from '@/components/cxm/wizard'
 import { PrinterStateMacro } from '@/store/printer/types'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
-import { mdiAxisArrow, mdiCameraOutline, mdiFire, mdiRepeat, mdiSineWave, mdiWarehouse, mdiWebcam } from '@mdi/js'
+import {
+    mdiAxisArrow,
+    mdiCameraOutline,
+    mdiFire,
+    mdiRadar,
+    mdiRepeat,
+    mdiSineWave,
+    mdiWarehouse,
+    mdiWebcam,
+} from '@mdi/js'
 
 interface Step {
     title: string
@@ -216,6 +266,7 @@ interface Step {
     notReady?: string
     warning?: string
     stop?: string
+    pick?: { key: string; step: number } // probe wizard: choose the best test square
 }
 
 interface Wizard {
@@ -232,6 +283,13 @@ const WIZARDS: Wizard[] = [
     { id: 'test', title: 'Pick-up test', subtitle: 'Pick up and drop off again and again', icon: mdiRepeat, order: '2', next: 'camera' },
     { id: 'camera', title: 'Camera XY', subtitle: 'Line every nozzle up with T0', icon: mdiCameraOutline, order: '3', next: 'z' },
     { id: 'z', title: 'Z calibrate', subtitle: 'Measure each hotend\'s height against T0', icon: mdiAxisArrow, order: '4' },
+    {
+        id: 'carto',
+        title: 'Probe & first layer',
+        subtitle: 'After any change to the Cartographer, a mount or Touch: probe, first-layer height, hotend Z',
+        icon: mdiRadar,
+        order: '',
+    },
     { id: 'pid', title: 'PID', subtitle: 'Tune a heater so it holds temperature', icon: mdiFire, order: '' },
     { id: 'shaping', title: 'Shaping', subtitle: 'Measure resonances for input shaping', icon: mdiSineWave, order: '' },
 ]
@@ -261,6 +319,10 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     testPicked: number[] | null = null // null: every enabled hotend
     pidHeater = 'extruder'
     pidTarget = '220'
+    cartoFull = false
+    cartoBed = '70'
+    cartoTemp = '220'
+    picks: Record<string, number | null> = { coarse: null, fine: null }
     running: number | null = null // index of the step whose command is running
     sentAt = 0
     sawBusy = false
@@ -348,6 +410,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     get unavailable(): string {
         if (!this.cxmInstalled && ['dock', 'test', 'camera', 'z'].includes(this.wizard))
             return 'CXM macros not found.'
+        if (this.wizard === 'carto' && !this.macroExists('CXM_Z_BIAS_TEST'))
+            return 'Needs CXM.cfg v1.22 or newer (CXM_Z_BIAS_TEST is missing). Upload it and restart Klipper.'
         if (this.wizard === 'pid' && this.wiredHeaters.length === 0) return 'No wired heaters found.'
         if (this.wizard === 'shaping' && !this.hasShaper)
             return 'No [resonance_tester] in your config, so there is no accelerometer to measure with.'
@@ -460,6 +524,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                         warning: 'T0 gets hot.',
                     },
                 ]
+            case 'carto':
+                return this.cartoSteps
             case 'pid': {
                 const target = parseInt(this.pidTarget) || 0
                 const label = this.wiredHeaters.find((h) => h.name === this.pidHeater)?.label ?? this.pidHeater
@@ -537,6 +603,168 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         return { ready: true, notReady: '', ...step }
     }
 
+    fmtDelta(d: number): string {
+        return (d >= 0 ? '+' : '') + d.toFixed(3)
+    }
+
+    pickSquare(key: string, k: number) {
+        this.$set(this.picks, key, k)
+    }
+
+    setCartoFull(on: boolean) {
+        this.cartoFull = on
+        this.reset()
+    }
+
+    // Probe & first layer: Cartographer recalibration (only when the probe or its mount changed),
+    // then the T0 first-layer squares that set z_bias, then every hotend's Z against T0.
+    get cartoSteps(): Step[] {
+        const bed = parseInt(this.cartoBed) || 0
+        const temp = parseInt(this.cartoTemp) || 0
+        const tempsOk = bed > 0 && bed <= 110 && temp >= 180 && temp <= 260
+        const tempsMsg = 'Enter a bed temperature (1-110 °C) and T0 print temperature (180-260 °C).'
+        const steps: Step[] = []
+        const restart = (title: string, then: string, caption: string) => ({
+            title,
+            command: `CXM_SET_TOOL TOOL=0\nG28\n${then}`,
+            caption,
+            scene: { kind: 'heat', tool: 0, note: 'T0 on · home' } as WizardScene,
+            panels: ['console'],
+            warning: 'Only if T0 is really on the carriage.',
+        })
+        const bias = (key: string, step: number, label: string): Step[] => [
+            {
+                title: `First-layer squares (${label})`,
+                command: `CXM_Z_BIAS_TEST BED=${bed} TEMP=${temp} STEP=${step}`,
+                caption: `Homes, levels, T0 touches the bed, then T0 prints 5 squares in the middle of the bed. Each is ${step} mm higher than the one on its left; the one with 3 ticks is the current height. Clear the bed first.`,
+                scene: { kind: 'heat', tool: 0, note: `5 squares · ${step} mm apart` },
+                panels: ['console'],
+                ready: tempsOk,
+                notReady: tempsMsg,
+                warning: 'Bed and T0 get hot. Carriage must be empty.',
+            },
+            {
+                title: `Pick the best square (${label})`,
+                command:
+                    this.picks[key] === null || this.picks[key] === undefined
+                        ? 'CXM_Z_BIAS_ADJUST DELTA=…'
+                        : `CXM_Z_BIAS_ADJUST DELTA=${((this.picks[key] as number) * step).toFixed(3)}`,
+                caption:
+                    'Count the ticks in front of each square. Pick the one whose lines join into a smooth, flat sheet: no gaps between lines (too high), no ridges or see-through patches (too low). Then z_bias moves by that amount. Remove the squares before going on.',
+                scene: { kind: 'verify', tool: 0, note: 'smooth, no gaps' },
+                panels: ['console'],
+                ready: this.picks[key] !== null && this.picks[key] !== undefined,
+                notReady: 'Pick the best square above.',
+                pick: { key, step },
+            },
+        ]
+
+        if (this.cartoFull) {
+            steps.push(
+                {
+                    title: 'Fit T0 by hand, home X and Y',
+                    command: 'CXM_SET_TOOL TOOL=0\nG28 X Y',
+                    caption:
+                        'The old probe model is wrong after a probe change, so Z is not homed yet. Fit T0 on the carriage by hand (fully latched), clean its nozzle, then run this: CXM is told T0 is on and X and Y home.',
+                    scene: { kind: 'jog', tool: 0 },
+                    panels: ['console'],
+                    warning: 'T0 must really be on the carriage.',
+                },
+                {
+                    title: 'Heat for calibration',
+                    command: `CXM_CARTO_HEAT BED=${bed}`,
+                    caption: `The bed heats to ${bed} °C and T0 to the Touch temperature (140 °C). Offsets and mesh are cleared.`,
+                    scene: { kind: 'heat', tool: 0, note: `bed ${bed} · T0 140` },
+                    panels: ['console'],
+                    ready: bed > 0 && bed <= 110,
+                    notReady: 'Enter a bed temperature.',
+                    warning: 'Bed and T0 get hot.',
+                },
+                {
+                    title: 'Paper test',
+                    command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=manual',
+                    caption:
+                        'A Z pop-up opens. Lower the nozzle onto a sheet of paper in small steps until the paper just drags, then press ACCEPT. Cartographer builds a new scan model from it.',
+                    scene: { kind: 'touch', tool: 0, note: 'paper test' },
+                    panels: ['console', 'toolhead'],
+                },
+                {
+                    title: 'Save (Klipper restarts)',
+                    command: 'SAVE_CONFIG',
+                    caption: 'The new scan model is written to printer.cfg and Klipper restarts. Heaters go off; T0 stays on the carriage.',
+                    scene: { kind: 'config', tool: 0 },
+                    panels: ['console'],
+                },
+                restart(
+                    'T0 is on, home, reheat',
+                    `CXM_CARTO_HEAT BED=${bed}`,
+                    'After the restart CXM does not know T0 is on: this tells it, homes everything with the new model and heats again.',
+                ),
+                {
+                    title: 'Touch calibrate',
+                    command: 'CARTOGRAPHER_TOUCH_CALIBRATE',
+                    caption: 'T0 taps the bed many times so Cartographer can set the Touch trigger threshold for this probe and mount.',
+                    scene: { kind: 'touch', tool: 0, note: 'many touches · 140 °C' },
+                    panels: ['console'],
+                    warning: 'T0 is hot.',
+                },
+                {
+                    title: 'Scan model from Touch',
+                    command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=touch',
+                    caption: 'T0 touches the bed, then the scan model is rebuilt from that exact contact point.',
+                    scene: { kind: 'touch', tool: 0, note: 'touch, then scan' },
+                    panels: ['console'],
+                    warning: 'T0 is hot.',
+                },
+                {
+                    title: 'Save (Klipper restarts)',
+                    command: 'SAVE_CONFIG',
+                    caption: 'The Touch threshold and scan model are written to printer.cfg and Klipper restarts.',
+                    scene: { kind: 'config', tool: 0 },
+                    panels: ['console'],
+                },
+                restart(
+                    'T0 is on, home, park T0',
+                    'CXM_UNLOAD',
+                    'Tells CXM that T0 is on, homes, then parks T0 so the carriage is empty for the first-layer test.',
+                ),
+            )
+        } else {
+            steps.push({
+                title: 'Empty carriage, home',
+                command: 'CXM_SET_TOOL TOOL=-1\nG28',
+                caption:
+                    'There is no carriage switch, so look first: the carriage must be EMPTY (park any hotend by hand into its dock). Then CXM is told it is empty and the printer homes.',
+                scene: { kind: 'jog', tool: 0, note: 'carriage empty' },
+                panels: ['console'],
+                warning: 'Only if the carriage really is empty.',
+            })
+        }
+
+        steps.push(...bias('coarse', 0.05, 'coarse'), ...bias('fine', 0.02, 'fine, optional'))
+        steps.push(
+            {
+                title: 'Hotend Z against T0',
+                command: 'CXM_Z_CALIBRATE APPLY=1',
+                caption:
+                    'Each enabled hotend is heated to 140 °C and touches down 3 times; its height against T0 is saved. This replaces any offsets raised by hand, so every hotend matches the new T0 height.',
+                scene: { kind: 'touch', tool: 1, note: '3 touches each · 140 °C' },
+                panels: ['console'],
+                warning: 'Hotends get hot. Carriage must be empty.',
+            },
+            {
+                title: 'Verify',
+                command: 'CXM_Z_VERIFY',
+                caption: 'Checks the saved heights with 5 touches each. All should PASS. Then run a short multi-colour print.',
+                scene: { kind: 'touch', tool: 2, note: '5 touches each' },
+                panels: ['console'],
+                warning: 'Hotends get hot.',
+            },
+        )
+
+        return steps
+    }
+
     selectWizard(id: string) {
         this.wizard = id
         this.reset()
@@ -574,6 +802,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         this.step = 0
         this.finished = false
         this.running = null
+        this.picks = { coarse: null, fine: null }
     }
 
     send(command: string) {
