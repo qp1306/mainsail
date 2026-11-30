@@ -1,17 +1,19 @@
 <template>
     <div>
         <cxm-filament-change banner />
-        <div class="cxm-tabs mb-4">
-            <button
-                v-for="item in tabs"
-                :key="item.id"
-                type="button"
-                :class="['cxm-tab', { 'cxm-tab-on': shownTab === item.id, 'cxm-tab-alert': item.id === 'recovery' }]"
-                @click="selectTab(item.id)">
-                {{ item.title }}
-            </button>
-            <!-- carriage switch on/off (pick-up check, runout), on every tab -->
-            <cxm-sensor-toggles />
+        <div class="cxm-tabbar mb-4">
+            <div class="cxm-tabs">
+                <button
+                    v-for="item in tabs"
+                    :key="item.id"
+                    type="button"
+                    :class="['cxm-tab', { 'cxm-tab-on': shownTab === item.id, 'cxm-tab-alert': item.id === 'recovery' }]"
+                    @click="selectTab(item.id)">
+                    {{ item.title }}
+                </button>
+            </div>
+            <!-- carriage switch on/off (pick-up check, runout), on every tab; wraps below the tabs when narrow -->
+            <cxm-sensor-toggles class="cxm-tabbar-toggles" />
         </div>
 
         <cxm-recovery v-if="shownTab === 'recovery'" />
@@ -150,12 +152,27 @@ export default class PageCockpit extends Mixins(BaseMixin) {
 </script>
 
 <style scoped>
+/* tabs on the left, carriage switch toggles on the right; the toggles drop to their own
+   right-aligned line when the window is too narrow, and the tabs scroll on a phone */
+.cxm-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 24px;
+    border-bottom: 1px solid #263045;
+}
+
 .cxm-tabs {
     display: flex;
-    align-items: center;
     gap: 6px;
-    border-bottom: 1px solid #263045;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
+}
+
+.cxm-tabbar-toggles {
+    margin-left: auto;
+    padding-bottom: 6px;
 }
 
 /* the Console page sizes its log to the window: make room for the tab bar above it */

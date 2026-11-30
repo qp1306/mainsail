@@ -1,45 +1,38 @@
 <template>
     <div v-if="available" class="cxm-sense">
         <span
-            :class="['cxm-sense-live', { 'cxm-sense-live-on': cxmSensor === 'PRESSED' }]"
-            :title="'Carriage switch reads: ' + (cxmSensor === 'PRESSED' ? 'hotend on' : 'empty')">
-            {{ cxmSensor === 'PRESSED' ? 'SWITCH: ON' : 'SWITCH: EMPTY' }}
+            :class="['cxm-sense-live', { 'cxm-sense-live-on': pressed }]"
+            :title="'Carriage switch reads: ' + (pressed ? 'a hotend is on the carriage' : 'empty')">
+            <span class="cxm-sense-led" />
+            Switch · {{ pressed ? 'hotend on' : 'empty' }}
         </span>
-        <div
-            :class="['cxm-sense-item', { 'cxm-sense-off': !changesOn }]"
+        <button
+            type="button"
+            :class="['cxm-sense-btn', changesOn ? 'cxm-sense-on' : 'cxm-sense-off']"
+            :disabled="busy"
             :title="
                 changesOn
-                    ? 'Pick-up / drop-off check ON: a missed pick-up or drop-off stops before anything moves'
-                    : 'Pick-up / drop-off check OFF: tool changes are not checked, watch them'
-            ">
-            <span class="cxm-sense-lbl">Pick-up check</span>
-            <v-switch
-                :input-value="changesOn"
-                :disabled="busy"
-                color="#ff8a1f"
-                inset
-                dense
-                hide-details
-                class="cxm-sense-switch"
-                @change="toggle('CHANGES', $event)" />
-        </div>
-        <div
-            :class="['cxm-sense-item', { 'cxm-sense-off': !runoutOn }]"
+                    ? 'Pick-up / drop-off check ON: a missed pick-up or drop-off stops before anything moves. Click to turn off.'
+                    : 'Pick-up / drop-off check OFF: tool changes are not checked, watch them. Click to turn on.'
+            "
+            @click="toggle('CHANGES', !changesOn)">
+            <span class="cxm-sense-led" />
+            Pick-up check
+            <span class="cxm-sense-state">{{ changesOn ? 'ON' : 'OFF' }}</span>
+        </button>
+        <button
+            type="button"
+            :class="['cxm-sense-btn', runoutOn ? 'cxm-sense-on' : 'cxm-sense-off']"
             :title="
                 runoutOn
-                    ? 'Runout ON: the print pauses if the switch releases mid-print'
-                    : 'Runout OFF: running out of filament will not pause the print'
-            ">
-            <span class="cxm-sense-lbl">Runout</span>
-            <v-switch
-                :input-value="runoutOn"
-                color="#ff8a1f"
-                inset
-                dense
-                hide-details
-                class="cxm-sense-switch"
-                @change="toggle('RUNOUT', $event)" />
-        </div>
+                    ? 'Runout ON: the print pauses if the switch releases mid-print. Click to turn off.'
+                    : 'Runout OFF: running out of filament will not pause the print. Click to turn on.'
+            "
+            @click="toggle('RUNOUT', !runoutOn)">
+            <span class="cxm-sense-led" />
+            Runout
+            <span class="cxm-sense-state">{{ runoutOn ? 'ON' : 'OFF' }}</span>
+        </button>
     </div>
 </template>
 
@@ -47,7 +40,7 @@
 // CXM carriage switch on/off, for the Cockpit tab bar: two saved settings
 // (CXM_SENSOR CHANGES= / RUNOUT=, CXM.cfg v1.23+). The live state comes from _CXM_STATE
 // (sensor_off / runout_off), which CXM sets at start from CXM_variables.cfg, so the
-// switches always show what Klipper is really doing. A label turns red while its check is off.
+// buttons always show what Klipper is really doing. A check that is off shows red.
 import Component from 'vue-class-component'
 import { Mixins } from 'vue-property-decorator'
 import CxmMixin from '@/components/mixins/cxm'
@@ -62,6 +55,10 @@ export default class CxmSensorToggles extends Mixins(CxmMixin) {
     // only once CXM.cfg has the CXM_SENSOR command
     get available(): boolean {
         return this.cxmInstalled && this.macros.some((m) => m.name.toUpperCase() === 'CXM_SENSOR')
+    }
+
+    get pressed(): boolean {
+        return this.cxmSensor === 'PRESSED'
     }
 
     get changesOn(): boolean {
@@ -84,6 +81,8 @@ export default class CxmSensorToggles extends Mixins(CxmMixin) {
     }
 
     toggle(name: 'CHANGES' | 'RUNOUT', on: boolean) {
+        if (name === 'CHANGES' && this.busy) return
+
         this.$store.dispatch('printer/sendGcode', `CXM_SENSOR ${name}=${on ? 1 : 0}`)
     }
 }
@@ -93,50 +92,98 @@ export default class CxmSensorToggles extends Mixins(CxmMixin) {
 .cxm-sense {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-left: auto;
-    padding: 0 6px 4px 18px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 6px 0;
 }
 
-.cxm-sense-live {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #8a94a8;
-    white-space: nowrap;
-}
-
-.cxm-sense-live-on {
-    color: #ff8a1f;
-}
-
-.cxm-sense-item {
-    display: flex;
+.cxm-sense-live,
+.cxm-sense-btn {
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-}
-
-.cxm-sense-lbl {
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
     font-family: 'Rajdhani', 'Avenir Next Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: #c9d1e0;
     white-space: nowrap;
 }
 
-.cxm-sense-off .cxm-sense-lbl {
+.cxm-sense-live {
+    color: #8a94a8;
+    padding: 0 4px;
+}
+
+.cxm-sense-live-on {
+    color: #ffb35c;
+}
+
+.cxm-sense-btn {
+    border: 1px solid #2f3a52;
+    background: #161d2a;
+    color: #c9d1e0;
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+}
+
+.cxm-sense-btn:hover:not(:disabled) {
+    border-color: rgba(255, 138, 31, 0.7);
+}
+
+.cxm-sense-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.cxm-sense-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a4458;
+    flex-shrink: 0;
+}
+
+.cxm-sense-live-on .cxm-sense-led {
+    background: #ff8a1f;
+    box-shadow: 0 0 8px rgba(255, 138, 31, 0.9);
+}
+
+.cxm-sense-state {
+    min-width: 30px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.cxm-sense-on .cxm-sense-led {
+    background: #3ddc84;
+    box-shadow: 0 0 8px rgba(61, 220, 132, 0.8);
+}
+
+.cxm-sense-on .cxm-sense-state {
+    background: rgba(61, 220, 132, 0.15);
+    color: #3ddc84;
+}
+
+.cxm-sense-off {
+    border-color: rgba(255, 77, 94, 0.7);
+    background: rgba(255, 77, 94, 0.08);
+}
+
+.cxm-sense-off .cxm-sense-led {
+    background: #ff4d5e;
+    box-shadow: 0 0 8px rgba(255, 77, 94, 0.9);
+}
+
+.cxm-sense-off .cxm-sense-state {
+    background: rgba(255, 77, 94, 0.18);
     color: #ff4d5e;
-}
-
-.cxm-sense-switch {
-    margin-top: 0;
-    padding-top: 0;
-}
-
-.cxm-sense-switch ::v-deep .v-input--selection-controls__input {
-    margin-right: 0;
 }
 </style>
