@@ -14,6 +14,10 @@
                     <small>APPLIED Z</small>
                     <span>{{ fmt(appliedZ, 3) }} mm</span>
                 </div>
+                <div v-if="changeText" class="cxm-kv mr-6 mb-3">
+                    <small>TOOL CHANGES</small>
+                    <span>{{ changeText }}</span>
+                </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TOOL OFFSET</small>
                     <span>{{ mountedTool ? 'X' + fmt(mountedTool.offX, 2) + ' Y' + fmt(mountedTool.offY, 2) : '–' }}</span>
@@ -151,6 +155,18 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
 
     get printing(): boolean {
         return ['printing', 'paused'].includes(this.printer_state)
+    }
+
+    // tool changes in this print: "4 / 278 changes"; single colour reads "1 / 1";
+    // "4 changes" if the slicer sent no total. Shown only while the print runs.
+    get changeText(): string {
+        if (!this.printing) return ''
+        const count = parseInt(this.cxmState.change_count ?? 0)
+        const total = parseInt(this.cxmState.change_total ?? -1)
+        if (total === 1) return '1 / 1'
+        if (total < 0) return count + ' changes'
+
+        return count + ' / ' + total + ' changes'
     }
 
     // the row can be clicked to change to that hotend: it has a Tn macro, it isn't the one
