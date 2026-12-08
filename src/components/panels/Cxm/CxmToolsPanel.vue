@@ -1,5 +1,8 @@
 <template>
     <panel :icon="mdiPrinter3dNozzle" title="CXM Tools" card-class="cxm-tools-panel" :collapsible="true">
+        <template #buttons-title>
+            <span v-if="changeText" class="cxm-heading-changes">{{ changeText }}</span>
+        </template>
         <v-card-text v-if="!cxmInstalled" class="text--disabled">
             CXM macros not found. Add [include CXM.cfg] to printer.cfg.
         </v-card-text>
@@ -13,10 +16,6 @@
                 <div class="cxm-kv mr-6 mb-3">
                     <small>APPLIED Z</small>
                     <span>{{ fmt(appliedZ, 3) }} mm</span>
-                </div>
-                <div v-if="changeText" class="cxm-kv mr-6 mb-3">
-                    <small>TOOL CHANGES</small>
-                    <span>{{ changeText }}</span>
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TOOL OFFSET</small>
@@ -196,6 +195,15 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
 </script>
 
 <style scoped>
+.cxm-heading-changes {
+    margin-left: 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
 .cxm-mounted {
     display: flex;
     align-items: center;
