@@ -12,7 +12,7 @@
                     {{ item.title }}
                 </button>
             </div>
-            <!-- carriage switch on/off (pick-up check, runout), on every tab; wraps below the tabs when narrow -->
+            <!-- carriage switch pick-up check on/off, on every tab; wraps below the tabs when narrow -->
             <cxm-sensor-toggles class="cxm-tabbar-toggles" />
         </div>
 
@@ -55,7 +55,7 @@
 // Temperatures sit under the toolhead. The Control tab holds Mainsail's extruder, fan and
 // machine-limit panels. A red Recovery tab appears while CXM needs help (see CxmRecoveryWatcher);
 // it is selected once per problem, never saved as the remembered tab. The carriage switch
-// toggles (pick-up check, runout) sit at the right end of the tab bar.
+// toggle (pick-up check) sits at the right end of the tab bar.
 import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'

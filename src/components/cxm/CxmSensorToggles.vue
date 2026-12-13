@@ -15,32 +15,19 @@
                     ? 'Pick-up / drop-off check ON: a missed pick-up or drop-off stops before anything moves. Click to turn off.'
                     : 'Pick-up / drop-off check OFF: tool changes are not checked, watch them. Click to turn on.'
             "
-            @click="toggle('CHANGES', !changesOn)">
+            @click="toggle(!changesOn)">
             <span class="cxm-sense-led" />
             Pick-up check
             <span class="cxm-sense-state">{{ changesOn ? 'ON' : 'OFF' }}</span>
-        </button>
-        <button
-            type="button"
-            :class="['cxm-sense-btn', runoutOn ? 'cxm-sense-on' : 'cxm-sense-off']"
-            :title="
-                runoutOn
-                    ? 'Runout ON: the print pauses if the switch releases mid-print. Click to turn off.'
-                    : 'Runout OFF: running out of filament will not pause the print. Click to turn on.'
-            "
-            @click="toggle('RUNOUT', !runoutOn)">
-            <span class="cxm-sense-led" />
-            Runout
-            <span class="cxm-sense-state">{{ runoutOn ? 'ON' : 'OFF' }}</span>
         </button>
     </div>
 </template>
 
 <script lang="ts">
-// CXM carriage switch on/off, for the Cockpit tab bar: two saved settings
-// (CXM_SENSOR CHANGES= / RUNOUT=, CXM.cfg v1.23+). The live state comes from _CXM_STATE
-// (sensor_off / runout_off), which CXM sets at start from CXM_variables.cfg, so the
-// buttons always show what Klipper is really doing. A check that is off shows red.
+// CXM carriage switch on/off, for the Cockpit tab bar: the saved pick-up / drop-off check
+// (CXM_SENSOR CHANGES=, CXM.cfg v1.23+). The live state comes from _CXM_STATE
+// (sensor_off), which CXM sets at start from CXM_variables.cfg, so the
+// button always shows what Klipper is really doing. A check that is off shows red.
 import Component from 'vue-class-component'
 import { Mixins } from 'vue-property-decorator'
 import CxmMixin from '@/components/mixins/cxm'
@@ -68,22 +55,15 @@ export default class CxmSensorToggles extends Mixins(CxmMixin) {
         return parseInt(this.cxmVars.cxm_sense_changes ?? 1) === 1
     }
 
-    get runoutOn(): boolean {
-        const live = this.cxmState.runout_off
-        if (live !== undefined) return parseInt(live) === 0
-
-        return parseInt(this.cxmVars.cxm_sense_runout ?? 1) === 1
-    }
-
     // CXM refuses to change the pick-up check in the middle of a tool change or dock test
     get busy(): boolean {
         return parseInt(this.cxmState.busy ?? 0) === 1 || parseInt(this.cxmState.test_running ?? 0) === 1
     }
 
-    toggle(name: 'CHANGES' | 'RUNOUT', on: boolean) {
-        if (name === 'CHANGES' && this.busy) return
+    toggle(on: boolean) {
+        if (this.busy) return
 
-        this.$store.dispatch('printer/sendGcode', `CXM_SENSOR ${name}=${on ? 1 : 0}`)
+        this.$store.dispatch('printer/sendGcode', `CXM_SENSOR CHANGES=${on ? 1 : 0}`)
     }
 }
 </script>
