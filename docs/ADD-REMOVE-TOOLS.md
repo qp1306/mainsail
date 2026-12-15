@@ -76,8 +76,8 @@ rewrites it.
 
 ## Things to check afterwards
 - `CXM_STATUS` shows the carriage and the next step.
-- The slicer should only ask for tools that are enabled. `PRINT_START` takes a `TOOLS=` list and stops before
-  printing if one of them is not usable.
+- The slicer should only ask for tools that are enabled. `PRINT_START` reads the `T0_TEMP` ... `T11_TEMP` values the
+  slicer sends (see [SLICER.md](SLICER.md)) and stops before printing if one of those hotends is not usable.
 - If the carriage was fitted with a hotend by hand while the pick-up check was off, run `CXM_SET_TOOL TOOL=n` (or
   `-1` if empty) so CXM knows what is on it.
 - Never remove the pick-up check as a way round a docking problem. `CXM_SENSOR CHANGES=0` is available, but a missed

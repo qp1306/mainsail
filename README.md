@@ -42,6 +42,7 @@ Everything else in Mainsail works as normal.
 | `printer-config/CXM_variables.example.cfg` | Empty saved-data file. CXM fills it in. |
 | `docs/INSTALL.md` | Step-by-step install |
 | `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up, in order |
+| `docs/SLICER.md` | OrcaSlicer machine start and end G-code |
 | `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
 | `README-mainsail.md` | The original Mainsail README |
 
@@ -66,6 +67,7 @@ See [docs/INSTALL.md](docs/INSTALL.md). In short:
 2. Copy `CXM.cfg` into your config folder, add `[include CXM.cfg]`, fix the pins, restart Klipper.
 3. In `moonraker.conf`, point the update manager at this fork and install the newest release.
 4. Follow [docs/FIRST-RUN.md](docs/FIRST-RUN.md).
+5. Set up the slicer start and end G-code: [docs/SLICER.md](docs/SLICER.md).
 
 To go back to normal Mainsail, set the update manager `repo:` back to `mainsail-crew/mainsail` and update.
 
