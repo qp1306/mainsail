@@ -19,11 +19,22 @@ PRINT_START BED_TEMP=[bed_temperature_initial_layer_single] TOOL=[initial_tool]{
 PRINT_END
 ```
 
+## Layer change G-code
+
+In **Printer settings, Machine G-code, Layer change G-code**:
+
+```
+SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}
+```
+
+Together with `TOTAL_LAYER` in the start G-code, this gives Mainsail the "Layer 508 of 809" display on the Cockpit.
+OrcaSlicer counts layers from 0, so the `+ 1` makes the first layer show as 1.
+
 ## What each part does
 
 | Part | Meaning |
 |---|---|
-| `SET_PRINT_STATS_INFO TOTAL_LAYER=` | Gives Mainsail the layer count, for "Layer 508 of 809" |
+| `SET_PRINT_STATS_INFO TOTAL_LAYER=` | Gives Mainsail the total layer count (the layer change G-code sends the current one) |
 | `BED_TEMP=` | Bed temperature for the first layer |
 | `TOOL=` | The hotend that prints first (`[initial_tool]`) |
 | `T0_TEMP=` ... `T4_TEMP=` | First-layer temperature for each hotend **the print uses**. The `{if is_extruder_used[n]}` wrappers leave out hotends the model does not need, so CXM only heats and checks the ones it will use |
