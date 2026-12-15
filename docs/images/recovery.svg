@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" font-family="Helvetica,Arial,sans-serif">
+<rect width="900" height="250" fill="#f7f8fa"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2333">When something goes wrong</text>
+<defs><marker id="d" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5a6478"/></marker></defs>
+<g text-anchor="middle" font-size="13">
+<rect x="20" y="60" width="200" height="120" rx="12" fill="#ffe9ee" stroke="#d0405f" stroke-width="2"/>
+<text x="120" y="86" font-weight="700" fill="#1c2333" font-size="15">1 CXM stops</text><text x="120" y="112" fill="#34405a">The print pauses and a</text><text x="120" y="132" fill="#34405a">red message says why.</text><text x="120" y="152" fill="#34405a">Nothing else moves.</text>
+<rect x="245" y="60" width="200" height="120" rx="12" fill="#fff4e5" stroke="#e08a1f" stroke-width="2"/>
+<text x="345" y="86" font-weight="700" fill="#1c2333" font-size="15">2 Fix it by hand</text><text x="345" y="112" fill="#34405a">Look at the carriage.</text><text x="345" y="132" fill="#34405a">Seat or remove the</text><text x="345" y="152" fill="#34405a">hotend yourself.</text>
+<rect x="470" y="60" width="200" height="120" rx="12" fill="#e8f0ff" stroke="#3b6fd8" stroke-width="2"/>
+<text x="570" y="86" font-weight="700" fill="#1c2333" font-size="15">3 Tell CXM</text><text x="570" y="112" fill="#34405a">CXM_SET_TOOL TOOL=n</text><text x="570" y="132" fill="#34405a">(or TOOL=-1 if the</text><text x="570" y="152" fill="#34405a">carriage is empty)</text>
+<rect x="695" y="60" width="185" height="120" rx="12" fill="#eef7ee" stroke="#3a9a4f" stroke-width="2"/>
+<text x="787" y="86" font-weight="700" fill="#1c2333" font-size="15">4 Carry on</text><text x="787" y="112" fill="#34405a">CXM_RESUME reheats</text><text x="787" y="132" fill="#34405a">and continues, or</text><text x="787" y="152" fill="#34405a">cancel the print</text>
+</g>
+<g stroke="#5a6478" stroke-width="2.5" marker-end="url(#d)"><path d="M222 120 H243"/><path d="M447 120 H468"/><path d="M672 120 H693"/></g>
+<text x="450" y="218" text-anchor="middle" font-size="14" fill="#34405a">The Macros page has a Fix group (Recover, Hotend settings) and CXM_STATUS shows the next step at any time.</text>
+</svg>
