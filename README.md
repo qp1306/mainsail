@@ -42,6 +42,7 @@ Everything else in Mainsail works as normal.
 | `printer-config/CXM_variables.example.cfg` | Empty saved-data file. CXM fills it in. |
 | `docs/INSTALL.md` | Step-by-step install |
 | `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up, in order |
+| `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
 | `README-mainsail.md` | The original Mainsail README |
 
 The pages and `CXM.cfg` are a pair. This fork is built for `CXM.cfg` v1.34 (the CXM panels only show data once the CXM_* macros exist).
