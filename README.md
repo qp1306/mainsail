@@ -1,127 +1,61 @@
-<p align="center">
-  <a>
-    <img src="https://raw.githubusercontent.com/mainsail-crew/docs/master/assets/img/logo.png" alt='Mainsail logo' height="152">
-    <h1 align="center">Mainsail</h1>
-  </a>
-</p>
-<p align="center">
-  Makes Klipper more accessible by adding a lightweight, responsive web user interface, centred around an intuitive and consistent design philosophy.
-</p>
-<p align="center">
-  <a aria-label="Downloads" href="https://github.com/mainsail-crew/mainsail/releases">
-    <img src="https://img.shields.io/github/downloads/mainsail-crew/mainsail/total?style=flat-square">
-  </a>
-  <a aria-label="Stars" href="https://github.com/mainsail-crew/mainsail/stargazers">
-    <img src="https://img.shields.io/github/stars/mainsail-crew/mainsail?style=flat-square">
-  </a>
-  <a aria-label="Forks" href="https://github.com/mainsail-crew/mainsail/network/members">
-    <img src="https://img.shields.io/github/forks/mainsail-crew/mainsail?style=flat-square">
-  </a>
-  <a href="https://hosted.weblate.org/engage/mainsail/">
-    <img src="https://hosted.weblate.org/widget/mainsail/mainsail/svg-badge.svg" alt="Übersetzungsstatus" />
-  </a>
-  <a aria-label="License" href="https://github.com/mainsail-crew/mainsail/blob/develop/LICENSE">
-    <img src="https://img.shields.io/github/license/mainsail-crew/mainsail?style=flat-square">
-  </a>
-  <a aria-label="Last commit" href="https://github.com/mainsail-crew/mainsail/commits/">
-    <img src="https://img.shields.io/github/last-commit/meteyou/mainsail?style=flat-square">
-  </a>
-  <br />
-  <a aria-label="Size" href="https://github.com/mainsail-crew/mainsail/">
-    <img src="https://img.shields.io/github/repo-size/meteyou/mainsail?style=flat-square">
-  </a>
-  <a aria-label="Discord" href="https://discord.gg/skWTwTD">
-    <img src="https://img.shields.io/discord/758059413700345988?color=%235865F2&label=discord&logo=discord&logoColor=white&style=flat-square">
-  </a>
-  <a aria-label="Patreon" href="https://www.patreon.com/meteyou">
-    <img src="https://img.shields.io/endpoint.svg?url=https%3A%2F%2Fshieldsio-patreon.vercel.app%2Fapi%3Fusername%3Dmeteyou%26type%3Dpatrons&style=flat-square">
-  </a>
-</p>
+# Mainsail for the CXM toolchanger
 
-## Getting Started
+A personal fork of [Mainsail](https://github.com/mainsail-crew/mainsail) (branch `cxm`) with a CXM hotend
+changer layer on top: a Cockpit page, a Wizards page, a Macros page and live panels for the hotends,
+temperatures, filament changes, recovery and the carriage switch.
 
-Visit [docs.mainsail.xyz/setup](https://docs.mainsail.xyz/setup) to get started with Mainsail.
+It is built for one home-made machine (a Voron 2.4 with a CXM-style carriage and up to 12 docked hotends)
+and shared as-is so others can look, learn and try. **It is not an official product and there is no support.**
+Everything else in Mainsail works as normal.
 
-Mainsail is also available in remote mode on [http://my.mainsail.xyz](http://my.mainsail.xyz). Find
-out [more](https://docs.mainsail.xyz/setup#mymainsailxyz).
+> **Safety first.** CXM moves a carriage onto docks, heats nozzles and prints. Read the macros before you trust
+> them, test with an empty carriage first, and never leave a first run unattended.
 
-## Documentation
+## What is in this repo
 
-Visit [docs.mainsail.xyz](https://docs.mainsail.xyz) to view the full documentation.  
-You can find the latest release notes [here](https://github.com/mainsail-crew/mainsail/releases).
+| Path | What |
+|---|---|
+| `src/` | Mainsail with the CXM pages and panels (`src/pages/Cockpit.vue`, `CxmWizards.vue`, `CxmMacros.vue`, `src/components/cxm/`) |
+| `printer-config/CXM.cfg` | The Klipper macros the pages talk to (about 30 `CXM_*` commands). **The pages do nothing without it.** |
+| `printer-config/printer.example.cfg` | The owner's `printer.cfg`, for reference only (PRINT_START, PRINT_END, PAUSE, RESUME) |
+| `printer-config/CXM_variables.example.cfg` | Empty saved-data file. CXM fills it in. |
+| `docs/INSTALL.md` | Step-by-step install |
+| `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up, in order |
+| `README-mainsail.md` | The original Mainsail README |
 
-## Screenshots
+The pages and `CXM.cfg` are a pair. This fork is built for `CXM.cfg` v1.34 (the CXM panels only show data once the  macros exist).
 
-![screenshot-dashboard](https://raw.githubusercontent.com/mainsail-crew/docs/master/assets/img/screenshot.png)
-![Features](https://raw.githubusercontent.com/mainsail-crew/docs/master/assets/img/features.png)
+## What you need
 
-## Features
+- A toolchanger with a **carriage switch** pressed by a hotend that is on the carriage, wired to a Klipper
+  `gcode_button` (the example uses pin `PG10`, normally closed, inverted).
+- Hotends named `extruder`, `extruder1`, ... `extruder11` and one shared carriage extruder motor
+  (`[extruder_stepper cxm_drive]`).
+- A Klipper with `[save_variables]` and a probe that can Touch (the owner uses a Cartographer V4).
+- Your own dock positions, offsets, Z bias and bed centre. **None of these are shared.** They are written to
+  your own `CXM_variables.cfg` as you set up.
+- The pins in `CXM.cfg` are for a FLY Super8 Pro. You must change them to match your board.
 
-- **Responsive Web Interface:** _Optimized for desktops, tablets and mobile devices_
-- **Printer Farm:** _Supports multiple 3D printers_
-- **[Localization](https://docs.mainsail.xyz/features/localization):** _Choose between 12 different languages_
-- **File Manager:** _Delete, rename and upload your G-Code and config files_
-- **File Editor:** _Edit G-Code, config, and markdown files with syntax highlighting in your browser_
-- **[Print History](https://docs.mainsail.xyz/features/history):** _See your previous prints and their status_
-- **[Statistics](https://docs.mainsail.xyz/features/history):** _View how much time your printer has been in use and the number of jobs that have succeeded or failed_
-- **Job Queue:** _Queue multiple jobs and add them directly from your slicer_
-- **[Temperature Presets](https://docs.mainsail.xyz/features/presets):** _Manage different temperature presets for easy preheating_
-- **[Bed Mesh Visualisation](https://docs.mainsail.xyz/features/bedmesh):** _View your bed using a 3D mesh graph_
-- **G-Code Viewer:** _View a 3D render of your print and follow the progress_
-- **Multi-Webcam Support:** _View your print from different angles with multiple webcams_
-- **Timelapse Integration:** _Automatically record a timelapse of your print using [moonraker-timelapse](https://github.com/mainsail-crew/moonraker-timelapse)_
-- **Power Control:** _Control power devices such as relays, TP-Link and Tasmota devices, and more_
-- **Powerful Macro-Management:** _Manage your macros on a micro level_
-- **[Configurable Dashboard](https://docs.mainsail.xyz/features/dashboard-organisation):** _Create your own personal dashboard_
-- **[Theming Support](https://docs.mainsail.xyz/features/theming):** _Customizable user interface including logos, backgrounds, and custom CSS_
-- **[Additional Sensors](https://docs.mainsail.xyz/quicktips/additional-sensors):** _Add extra sensors to the temperature graph_
-- **Exclude Objects:** _Exclude parts of your print <sup>(not officially supported by Klipper yet)</sup>_
+## Quick start
 
-## Help and Support
+See [docs/INSTALL.md](docs/INSTALL.md). In short:
 
-Do you need help or just want to talk? Join our active community on [Discord](https://discord.gg/skWTwTD)!
+1. Back up your Klipper config and your current Mainsail version.
+2. Copy `CXM.cfg` into your config folder, add `[include CXM.cfg]`, fix the pins, restart Klipper.
+3. In `moonraker.conf`, point the update manager at this fork and install the newest release.
+4. Follow [docs/FIRST-RUN.md](docs/FIRST-RUN.md).
 
-Did you find a bug or did you thought of a feature?
-Please create an [Issue](https://github.com/mainsail-crew/mainsail/issues) in GitHub and let us know.
+To go back to normal Mainsail, set the update manager `repo:` back to `mainsail-crew/mainsail` and update.
 
-## Official Sponsors
+## Known limits
 
-<p align='center'>
-    <img src="https://raw.githubusercontent.com/mainsail-crew/docs/master/assets/img/logo-bigtreetech.png" alt='Mainsail logo' width="150">
-</p>
+- **No runout detection** (removed in CXM.cfg v1.30). The carriage switch cannot tell "ran out" from "came off",
+  so a print does not pause when a spool empties. The pick-up/drop-off check is still there
+  (`CXM_SENSOR CHANGES=0|1`).
+- `printer.example.cfg` mentions a custom Klipper module (`[cxm_home_speed]`) that is **not included** here.
+  Leave it commented out; Z homing then runs at normal speed.
+- Built and tested on one machine only.
 
-**BIGTREETECH** is the official mainboard partner of Mainsail. BIGTREETECH is committed to developing innovative and competitive products to better serve the 3D printing community.
+## Licence
 
-## Support Mainsail
-
-Mainsail is primarily developed and maintained by meteyou. To keep the project going he invests his free time, almost
-every day. To motivate him (☕🍺😜) there are several ways to support him:
-
-[![patreon](https://img.shields.io/badge/patreon-participate-yellow.svg?style=flat-square)](https://www.patreon.com/meteyou)
-[![kofi](https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=flat-square)](https://ko-fi.com/mainsail)
-
-## Contributing
-
-Contributions to Mainsail are always welcome!
-
-- 📥 Pull requests and 🌟 Stars are always welcome.
-- Read our [contributing guidelines](CONTRIBUTING.md) to get started,
-  or find us on [Discord](https://discord.gg/mainsail), we will take the time to guide you.
-
-Looking for a first issue to tackle?
-
-- We tag issues with [![Good First Issue](https://img.shields.io/github/issues/mainsail-crew/mainsail/good%20first%20issue.svg)](https://github.com/mainsail-crew/mainsail/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22) when we think they are well suited for people who are new to the codebase or OSS in general.
-- [Talk to us](https://discord.gg/mainsail), we'll find something that suits your skills and learning interest.
-
-## Credit, sources and inspiration
-
-- [Kevin O'Connor](https://github.com/KevinOConnor) for the awesome 3D printer firmware [Klipper](https://github.com/KevinOConnor/klipper)
-- [Eric Callahan (arksine)](https://github.com/Arksine) for [Moonraker (Klipper API)](https://github.com/Arksine/moonraker). Without Moonraker, Mainsail would not be possible.
-- [lixxbox](https://github.com/lixxbox) for the Mainsail logo & Docs
-- [Vue.js](https://vuejs.org/): The Progressive JavaScript Framework
-- [Vuetify](https://vuetifyjs.com/): Material Design Component Framework for Vue.js
-
-Massive thanks to the whole [Voron Design](http://vorondesign.com/) community. Without them such a project would not be
-possible.
-
-[Full Credits & License information](https://docs.mainsail.xyz/credits)
+Mainsail is GPL-3.0 and so is this fork (see `LICENSE`). If you share a modified copy you must share the source too.
