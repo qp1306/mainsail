@@ -11,6 +11,8 @@ Everything else in Mainsail works as normal.
 > **Safety first.** CXM moves a carriage onto docks, heats nozzles and prints. Read the macros before you trust
 > them, test with an empty carriage first, and never leave a first run unattended.
 
+![How the pieces fit together](docs/images/architecture.svg)
+
 ## What is in this repo
 
 | Path | What |

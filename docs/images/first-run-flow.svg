@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" font-family="Helvetica,Arial,sans-serif">
+<rect width="900" height="250" fill="#f7f8fa"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2333">First run, in order (carriage empty)</text>
+<defs><marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5a6478"/></marker></defs>
+<g text-anchor="middle" font-size="12.5">
+<rect x="20" y="70" width="150" height="120" rx="12" fill="#e8f0ff" stroke="#3b6fd8" stroke-width="2"/>
+<text x="95" y="96" font-weight="700" fill="#1c2333">1 Dock</text>
+<text x="95" y="122" fill="#34405a">CXM_DOCK_GOTO</text><text x="95" y="142" fill="#34405a">fit by hand, latch</text><text x="95" y="162" fill="#34405a">CXM_DOCK_SAVE</text>
+<rect x="200" y="70" width="150" height="120" rx="12" fill="#eef7ee" stroke="#3a9a4f" stroke-width="2"/>
+<text x="275" y="96" font-weight="700" fill="#1c2333">2 Test</text>
+<text x="275" y="122" fill="#34405a">CXM_TEST</text><text x="275" y="142" fill="#34405a">TOOLS=n CYCLES=5</text><text x="275" y="162" fill="#34405a">watch the first ones</text>
+<rect x="380" y="70" width="150" height="120" rx="12" fill="#fff4e5" stroke="#e08a1f" stroke-width="2"/>
+<text x="455" y="96" font-weight="700" fill="#1c2333">3 Camera</text>
+<text x="455" y="122" fill="#34405a">AXT0, AXT1 ...</text><text x="455" y="142" fill="#34405a">centre each hotend</text><text x="455" y="162" fill="#34405a">CXM_CAM_VERIFY</text>
+<rect x="560" y="70" width="150" height="120" rx="12" fill="#f3ecff" stroke="#7a4fd0" stroke-width="2"/>
+<text x="635" y="96" font-weight="700" fill="#1c2333">4 Z</text>
+<text x="635" y="122" fill="#34405a">heat to 140 C</text><text x="635" y="142" fill="#34405a">CXM_Z_CALIBRATE</text><text x="635" y="162" fill="#34405a">APPLY=1, VERIFY</text>
+<rect x="740" y="70" width="140" height="120" rx="12" fill="#ffe9ee" stroke="#d0405f" stroke-width="2"/>
+<text x="810" y="96" font-weight="700" fill="#1c2333">5 First layer</text>
+<text x="810" y="122" fill="#34405a">wizard, babystep,</text><text x="810" y="142" fill="#34405a">CXM_SAVE_Z_BIAS</text>
+</g>
+<g stroke="#5a6478" stroke-width="2.5" marker-end="url(#b)"><path d="M172 130 H198"/><path d="M352 130 H378"/><path d="M532 130 H558"/><path d="M712 130 H738"/></g>
+<text x="450" y="225" text-anchor="middle" font-size="14" fill="#34405a">CXM_STATUS always shows the next step. CXM_HELP lists the commands.</text>
+</svg>
