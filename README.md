@@ -23,7 +23,7 @@ Everything else in Mainsail works as normal.
 | `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up, in order |
 | `README-mainsail.md` | The original Mainsail README |
 
-The pages and `CXM.cfg` are a pair. This fork is built for `CXM.cfg` v1.34 (the CXM panels only show data once the  macros exist).
+The pages and `CXM.cfg` are a pair. This fork is built for `CXM.cfg` v1.34 (the CXM panels only show data once the CXM_* macros exist).
 
 ## What you need
 
