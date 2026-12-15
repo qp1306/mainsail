@@ -5,6 +5,10 @@ Follow this in order, with the carriage empty. `CXM_STATUS` shows the next step 
 
 ![First run in order](images/first-run-flow.svg)
 
+The Wizards page walks through the first four steps with pictures:
+
+![Wizards](images/screenshot-wizards.png)
+
 1. **Dock each hotend.** `CXM_DOCK_GOTO TOOL=n`, fit the hotend by hand, jog it into its dock until it latches,
    then `CXM_DOCK_SAVE TOOL=n`.
 2. **Test the changes.** `CXM_TEST TOOLS=n CYCLES=5`. Stop with `CXM_TEST_STOP`. Watch the first cycles.

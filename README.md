@@ -13,6 +13,25 @@ Everything else in Mainsail works as normal.
 
 ![How the pieces fit together](docs/images/architecture.svg)
 
+## Screenshots
+
+**Cockpit.** The CXM Tools card shows each hotend with its offsets and calibration state, the toolchange count, and the carriage switch and Pick-up check toggle in the tab bar.
+
+![Cockpit](docs/images/screenshot-cockpit.png)
+
+**Wizards.** Dock setup, pick-up test, camera, Z calibrate, probe and first layer, PID and input shaping, each step showing what will move before you run it.
+
+![Wizards](docs/images/screenshot-wizards.png)
+
+**Macros.** One-click access to the print and recovery macros. Nothing moves until you press a button.
+
+![Macros](docs/images/screenshot-macros.png)
+
+**Control and heightmap.** The hotend selector with the carriage state, plus the usual Mainsail control and bed mesh pages.
+
+![Control](docs/images/screenshot-control.png)
+![Heightmap](docs/images/screenshot-heightmap.png)
+
 ## What is in this repo
 
 | Path | What |
