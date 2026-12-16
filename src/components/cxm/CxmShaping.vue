@@ -76,8 +76,15 @@
                             :d="line.path"
                             fill="none"
                             :stroke="line.color"
-                            :stroke-width="line.best ? 3 : 1.2"
-                            :opacity="line.best ? 1 : 0.55" />
+                            :stroke-width="line.best ? 2.5 : 1.3"
+                            stroke-dasharray="3 3"
+                            :opacity="line.best ? 1 : 0.6" />
+                        <path
+                            v-if="chart(axis).after"
+                            :d="chart(axis).after"
+                            fill="none"
+                            stroke="#3ddc84"
+                            stroke-width="2.5" />
                         <g v-if="chart(axis).mark !== null">
                             <line
                                 :x1="chart(axis).mark"
@@ -99,9 +106,12 @@
                     </svg>
                     <div class="cxm-shp-legend">
                         <span class="cxm-shp-key"><i style="background: #ff8a1f" />Vibration of the axis</span>
+                        <span v-if="chart(axis).after" class="cxm-shp-key">
+                            <i style="background: #3ddc84" />After the recommended shaper
+                        </span>
                         <span v-for="line in chart(axis).shapers" :key="line.name" class="cxm-shp-key">
                             <i :style="{ background: line.color }" />
-                            {{ line.name }}{{ line.best ? ' (recommended)' : '' }}
+                            {{ line.name }} reduction{{ line.best ? ' (recommended)' : '' }}
                         </span>
                     </div>
                 </template>
@@ -555,7 +565,7 @@ export default class CxmShaping extends Mixins(CxmMixin) {
     // everything the SVG needs for one axis
     chart(axis: string) {
         const d = this.data[axis]
-        const empty = { area: '', psd: '', shapers: [] as any[], ticks: [] as any[], mark: null as number | null }
+        const empty = { area: '', psd: '', after: '', shapers: [] as any[], ticks: [] as any[], mark: null as number | null }
         if (!d) return empty
 
         const fmax = d.freq[d.freq.length - 1]
@@ -571,18 +581,24 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const psdPath = line(d.psd)
         const area = psdPath + ' L' + x(fmax).toFixed(1) + ' ' + (H - PB) + ' L' + x(fmin).toFixed(1) + ' ' + (H - PB) + ' Z'
         const best = this.recommended[axis]
+        // like Klipper's own graph: each shaper's reduction ratio (0..1) on a second axis on the right,
+        // and the resonance curve after the recommended shaper on the main axis
+        const y2 = (v: number) => H - PB - Math.min(Math.max(v, 0), 1) * (H - PT - PB)
+        const ratio = (vals: number[]) =>
+            vals.map((v, i) => (i === 0 ? 'M' : 'L') + x(d.freq[i]).toFixed(1) + ' ' + y2(v).toFixed(1)).join(' ')
         const lines = d.shapers.map((s) => ({
             name: s.name,
             color: COLORS[s.name] ?? '#cccccc',
             best: !!best && best.type === s.name,
-            // the file holds each shaper's response (1 = no reduction); what is left is that times the resonance curve
-            path: line(s.vals.map((v, i) => v * d.psd[i])),
+            path: ratio(s.vals),
         }))
+        const chosen = d.shapers.find((s) => !!best && s.name === best.type)
+        const after = chosen ? line(chosen.vals.map((v, i) => v * d.psd[i])) : ''
 
         const ticks = []
         for (let f = 0; f <= fmax; f += 20) ticks.push({ f, x: x(f) })
 
-        return { area, psd: psdPath, shapers: lines, ticks, mark: best ? x(best.freq) : null }
+        return { area, psd: psdPath, after, shapers: lines, ticks, mark: best ? x(best.freq) : null }
     }
 }
 </script>
