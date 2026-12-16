@@ -74,6 +74,13 @@ Print, Fix and Other groups. Nothing moves until you press a button, and set-up 
 
 ![Macro groups](docs/images/detail-macro-groups.png)
 
+### Input shaping in one click
+Wizards, Shaping has one button. It shakes the toolhead along X and Y, picks the best shaper for each axis, switches it
+on, and draws the same graph Klipper's own tools make, with the recommendation beside it. You save it with one more click.
+See [docs/INPUT-SHAPING.md](docs/INPUT-SHAPING.md).
+
+![Input shaping graph](docs/images/shaping-graph-example.png)
+
 ### Everything else works as normal Mainsail
 Control, console, heightmap, machine, G-code files and history are all still there.
 
@@ -111,7 +118,7 @@ Control, console, heightmap, machine, G-code files and history are all still the
 | `docs/INSTALL.md` | Step-by-step install |
 | `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up in order |
 | `docs/INPUT-SHAPING.md` | One-click input shaping with graphs |
-| `docs/SLICER.md` | OrcaSlicer start, end and layer-change G-code |
+| `docs/SLICER.md` | OrcaSlicer start, end and layer-change G-code, plus the printer, acceleration and filament settings that matter |
 | `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
 | `README-mainsail.md` | The original Mainsail README |
 
@@ -267,6 +274,9 @@ Yes. Set the update manager `repo:` back to `mainsail-crew/mainsail`.
 ## 11. Limits and licence
 
 - **No filament-runout pause** (see above).
+- **Dock moves use the active acceleration.** A very high acceleration just before a tool change applies to the pick-up. See [docs/SLICER.md](docs/SLICER.md).
+- **The printable area must stay clear of the dock zone.** `PRINT_START` refuses objects in front of `print_min_y`.
+- **Input shaping needs an accelerometer** (and a one-time symlink, see the shaping guide). Without one the Shaping page says so.
 - `printer.example.cfg` mentions a custom Klipper module (`[cxm_home_speed]`) that is **not included**. Leave it
   commented out; Z homing then runs at normal speed.
 - Built and tested on **one machine** only.
