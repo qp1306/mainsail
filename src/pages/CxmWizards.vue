@@ -129,7 +129,7 @@
                 </div>
 
                 <div v-if="unavailable" class="cxm-wiz-empty">{{ unavailable }}</div>
-                <div v-else class="cxm-steps">
+                <div v-else-if="wizard !== 'shaping'" class="cxm-steps">
                     <div
                         v-for="(item, index) in steps"
                         :key="index"
@@ -152,7 +152,9 @@
             </div>
 
             <!-- below: the panels this step needs on the left, its picture and controls on the right -->
-            <v-row v-if="current">
+            <!-- input shaping has its own one-click page -->
+            <cxm-shaping v-if="wizard === 'shaping' && !unavailable" />
+            <v-row v-if="current && wizard !== 'shaping'">
                 <v-col v-if="sidePanels.length" class="col-12 col-lg-6 d-flex flex-column cxm-fill-last">
                     <template v-for="part in sidePanels">
                         <panel
@@ -242,6 +244,7 @@ import WebcamWrapper from '@/components/webcams/WebcamWrapper.vue'
 import ToolheadControlPanel from '@/components/panels/ToolheadControlPanel.vue'
 import MiniconsolePanel from '@/components/panels/MiniconsolePanel.vue'
 import CxmWizardGraphic from '@/components/cxm/CxmWizardGraphic.vue'
+import CxmShaping from '@/components/cxm/CxmShaping.vue'
 import { WizardScene } from '@/components/cxm/wizard'
 import { PrinterStateMacro } from '@/store/printer/types'
 import { GuiWebcamStateWebcam } from '@/store/gui/webcams/types'
@@ -305,7 +308,7 @@ function loadWizard(): string {
 }
 
 @Component({
-    components: { Panel, WebcamWrapper, ToolheadControlPanel, MiniconsolePanel, CxmWizardGraphic },
+    components: { Panel, WebcamWrapper, ToolheadControlPanel, MiniconsolePanel, CxmWizardGraphic, CxmShaping },
 })
 export default class PageCxmWizards extends Mixins(CxmMixin) {
     mdiWebcam = mdiWebcam

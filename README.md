@@ -110,6 +110,7 @@ Control, console, heightmap, machine, G-code files and history are all still the
 | `printer-config/CXM_variables.example.cfg` | An empty saved-data file. CXM fills it in as you set up. |
 | `docs/INSTALL.md` | Step-by-step install |
 | `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up in order |
+| `docs/INPUT-SHAPING.md` | One-click input shaping with graphs |
 | `docs/SLICER.md` | OrcaSlicer start, end and layer-change G-code |
 | `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
 | `README-mainsail.md` | The original Mainsail README |
