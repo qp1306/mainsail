@@ -49,9 +49,15 @@ draws the graphs and shows the recommendation. You press one button.
 
 ## Reading the graph
 
-- The **orange curve** is how much the axis vibrates at each frequency. Peaks are resonances.
-- Each **coloured line** is what is left after that shaper. Lower is better.
-- The **green dashed line** is the recommended frequency.
+The graph is drawn like Klipper's own "Frequency response and shapers" plot.
+
+- **Solid lines, left axis:** how much the axis vibrates at each frequency. Purple is X+Y+Z, and red, green and blue are
+  the accelerometer's X, Y and Z. Peaks are resonances.
+- **Cyan line:** the same vibration after the recommended shaper. It should sit well below the purple line at the peaks.
+- **Dotted lines, right axis:** how much of a vibration each shaper lets through (1.0 = all, 0 = none). Each dips near
+  its own frequency. The recommended shaper is the thicker dash-dot line.
+- **Legend, top right:** each shaper with its frequency, the vibration left (`vibr`), the smoothing it adds (`sm`) and
+  the highest acceleration it suits (`accel`), as worked out by Klipper.
 
 ## Notes
 

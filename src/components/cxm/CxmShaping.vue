@@ -53,67 +53,101 @@
                     </div>
                 </div>
 
-                <template v-if="data[axis]">
+                <template v-if="data[axis] && charts[axis]">
                     <svg
                         :viewBox="'0 0 ' + W + ' ' + H"
                         class="cxm-shp-chart"
                         preserveAspectRatio="xMidYMid meet"
                         role="img"
-                        :aria-label="axis.toUpperCase() + ' axis resonance graph'">
+                        :aria-label="axis.toUpperCase() + ' axis frequency response and shapers'">
                         <rect x="0" y="0" :width="W" :height="H" fill="#0f1420" rx="8" />
-                        <g v-for="t in chart(axis).ticks" :key="'t' + t.f">
-                            <line :x1="t.x" :y1="PT" :x2="t.x" :y2="H - PB" stroke="#232c40" stroke-width="1" />
-                            <text :x="t.x" :y="H - 8" text-anchor="middle" fill="#8a94a8" font-size="12">
-                                {{ t.f }}
+                        <text :x="W / 2" y="26" text-anchor="middle" fill="#e6ebf5" font-size="17" font-weight="700">
+                            Frequency response and shapers
+                        </text>
+
+                        <!-- grid and axis numbers -->
+                        <g v-for="t in charts[axis].xTicks" :key="'x' + t.label">
+                            <line :x1="t.x" :y1="PT" :x2="t.x" :y2="H - PB" stroke="#2a3550" stroke-width="1" />
+                            <text :x="t.x" :y="H - PB + 18" text-anchor="middle" fill="#9aa5ba" font-size="12">
+                                {{ t.label }}
                             </text>
                         </g>
-                        <text :x="W - PR" :y="H - 8" text-anchor="end" fill="#8a94a8" font-size="12">Hz</text>
-                        <path :d="chart(axis).area" fill="rgba(255, 138, 31, 0.22)" />
-                        <path :d="chart(axis).psd" fill="none" stroke="#ff8a1f" stroke-width="2" />
-                        <path
-                            v-for="line in chart(axis).shapers"
-                            :key="line.name"
-                            :d="line.path"
-                            fill="none"
-                            :stroke="line.color"
-                            :stroke-width="line.best ? 2.5 : 1.3"
-                            stroke-dasharray="3 3"
-                            :opacity="line.best ? 1 : 0.6" />
-                        <path
-                            v-if="chart(axis).after"
-                            :d="chart(axis).after"
-                            fill="none"
-                            stroke="#3ddc84"
-                            stroke-width="2.5" />
-                        <g v-if="chart(axis).mark !== null">
-                            <line
-                                :x1="chart(axis).mark"
-                                :y1="PT"
-                                :x2="chart(axis).mark"
-                                :y2="H - PB"
-                                stroke="#3ddc84"
-                                stroke-width="2"
-                                stroke-dasharray="6 4" />
-                            <text
-                                :x="chart(axis).mark + 6"
-                                :y="PT + 14"
-                                fill="#3ddc84"
-                                font-size="13"
-                                font-weight="700">
-                                {{ recommended[axis] ? recommended[axis].freq.toFixed(1) + ' Hz' : '' }}
+                        <g v-for="t in charts[axis].yTicks" :key="'y' + t.label">
+                            <line :x1="PL" :y1="t.y" :x2="W - PR" :y2="t.y" stroke="#2a3550" stroke-width="1" />
+                            <text :x="PL - 8" :y="t.y + 4" text-anchor="end" fill="#9aa5ba" font-size="12">
+                                {{ t.label }}
                             </text>
+                        </g>
+                        <g v-for="t in charts[axis].rTicks" :key="'r' + t.label">
+                            <text :x="W - PR + 8" :y="t.y + 4" text-anchor="start" fill="#9aa5ba" font-size="12">
+                                {{ t.label }}
+                            </text>
+                        </g>
+                        <text :x="PL" :y="PT - 6" fill="#9aa5ba" font-size="12">{{ charts[axis].expLabel }}</text>
+                        <text :x="(PL + W - PR) / 2" :y="H - 10" text-anchor="middle" fill="#c9d1e0" font-size="13">
+                            Frequency, Hz
+                        </text>
+                        <text
+                            :transform="'translate(16 ' + (PT + H - PB) / 2 + ') rotate(-90)'"
+                            text-anchor="middle"
+                            fill="#c9d1e0"
+                            font-size="13">
+                            Power spectral density
+                        </text>
+                        <text
+                            :transform="'translate(' + (W - 14) + ' ' + (PT + H - PB) / 2 + ') rotate(-90)'"
+                            text-anchor="middle"
+                            fill="#c9d1e0"
+                            font-size="13">
+                            Shaper vibration reduction (ratio)
+                        </text>
+
+                        <!-- shaper reduction, dotted, on the right-hand axis -->
+                        <path
+                            v-for="s in charts[axis].shapers"
+                            :key="'s' + s.name"
+                            :d="s.path"
+                            fill="none"
+                            :stroke="s.color"
+                            :stroke-width="s.best ? 2.4 : 1.6"
+                            :stroke-dasharray="s.best ? '9 3 2 3' : '2 3'"
+                            :opacity="s.best ? 1 : 0.85" />
+
+                        <!-- vibration of the axis, on the left-hand axis -->
+                        <path
+                            v-for="c in charts[axis].series"
+                            :key="'c' + c.name"
+                            :d="c.path"
+                            fill="none"
+                            :stroke="c.color"
+                            :stroke-width="c.width" />
+                        <path
+                            v-if="charts[axis].after"
+                            :d="charts[axis].after"
+                            fill="none"
+                            stroke="#22e0ff"
+                            stroke-width="2.4" />
+
+                        <!-- left legend: the curves -->
+                        <g :transform="'translate(' + (PL + 10) + ' ' + (PT + 8) + ')'">
+                            <rect x="0" y="0" width="118" :height="charts[axis].legendLeft.length * 20 + 8" rx="5" fill="rgba(15,20,32,0.85)" stroke="#2a3550" />
+                            <g v-for="(l, i) in charts[axis].legendLeft" :key="l.name">
+                                <line x1="8" :y1="i * 20 + 17" x2="30" :y2="i * 20 + 17" :stroke="l.color" stroke-width="3" />
+                                <text x="38" :y="i * 20 + 21" fill="#e6ebf5" font-size="12">{{ l.name }}</text>
+                            </g>
+                        </g>
+
+                        <!-- right legend: the shapers -->
+                        <g :transform="'translate(' + (W - PR - 392) + ' ' + (PT + 8) + ')'">
+                            <rect x="0" y="0" width="384" :height="charts[axis].legendRight.length * 18 + 10" rx="5" fill="rgba(15,20,32,0.85)" stroke="#2a3550" />
+                            <g v-for="(l, i) in charts[axis].legendRight" :key="'lr' + i">
+                                <line v-if="l.color" x1="8" :y1="i * 18 + 16" x2="30" :y2="i * 18 + 16" :stroke="l.color" stroke-width="2.4" :stroke-dasharray="l.best ? '9 3 2 3' : '2 3'" />
+                                <text :x="l.color ? 38 : 10" :y="i * 18 + 20" fill="#e6ebf5" font-size="11" :font-weight="l.color ? 400 : 700">
+                                    {{ l.text }}
+                                </text>
+                            </g>
                         </g>
                     </svg>
-                    <div class="cxm-shp-legend">
-                        <span class="cxm-shp-key"><i style="background: #ff8a1f" />Vibration of the axis</span>
-                        <span v-if="chart(axis).after" class="cxm-shp-key">
-                            <i style="background: #3ddc84" />After the recommended shaper
-                        </span>
-                        <span v-for="line in chart(axis).shapers" :key="line.name" class="cxm-shp-key">
-                            <i :style="{ background: line.color }" />
-                            {{ line.name }} reduction{{ line.best ? ' (recommended)' : '' }}
-                        </span>
-                    </div>
                 </template>
                 <div v-else class="cxm-shp-small mb-2">
                     The graph file could not be read. The numbers below still came from Klipper.
@@ -212,17 +246,32 @@ import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
 import axios from 'axios'
 import CxmMixin from '@/components/mixins/cxm'
+import { shaperResponse } from '@/components/cxm/shapers'
 
-interface ShaperLine {
+interface ShaperHead {
     name: string
     freq: number
-    vals: number[]
 }
 
 interface AxisData {
     freq: number[]
-    psd: number[]
-    shapers: ShaperLine[]
+    x: number[]
+    y: number[]
+    z: number[]
+    xyz: number[]
+    shapers: ShaperHead[]
+}
+
+interface ChartModel {
+    expLabel: string
+    xTicks: { x: number; label: string }[]
+    yTicks: { y: number; label: string }[]
+    rTicks: { y: number; label: string }[]
+    series: { name: string; color: string; width: number; path: string }[]
+    shapers: { name: string; color: string; best: boolean; path: string }[]
+    after: string
+    legendLeft: { name: string; color: string }[]
+    legendRight: { text: string; color: string; best: boolean }[]
 }
 
 interface Fit {
@@ -241,25 +290,27 @@ interface Recommended {
 const NAME = 'cxm'
 const FOLDER = 'klipper_tmp'
 const COLORS: Record<string, string> = {
-    zv: '#7fc8ff',
-    mzv: '#b48cff',
+    zv: '#4aa3ff',
+    mzv: '#ffa94d',
     zvd: '#ff7ab6',
-    ei: '#ffe066',
-    '2hump_ei': '#5fe0c8',
-    '3hump_ei': '#9bd16a',
+    ei: '#a3d95b',
+    '2hump_ei': '#ff6b6b',
+    '3hump_ei': '#c39bff',
 }
 
 // drawing area of the graph (viewBox units)
 const W = 900
-const H = 280
-const PL = 12
-const PR = 16
-const PT = 16
-const PB = 30
+const H = 640
+const PL = 64
+const PR = 70
+const PT = 44
+const PB = 56
+const FMAX = 200
 
 @Component
 export default class CxmShaping extends Mixins(CxmMixin) {
     readonly W = W
+    readonly PL = PL
     readonly H = H
     readonly PT = PT
     readonly PB = PB
@@ -528,77 +579,138 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         }
     }
 
-    // calibration_data_*.csv:  freq,psd_x,psd_y,psd_z,psd_xyz,shapers:,zv(59.0),mzv(...)...  (shaper columns are multipliers)
+    // calibration_data_*.csv:  freq,psd_x,psd_y,psd_z,psd_xyz,shapers:,zv(59.0),mzv(...)...
+    // Only the header names and frequencies of the shaper columns are used: Klipper writes the shaper columns on a
+    // different frequency grid from the rows, so the curves are worked out in shapers.ts instead.
     parse(text: string): AxisData | null {
         const lines = text.trim().split(/\r?\n/)
         if (lines.length < 3) return null
 
         const head = lines[0].split(',')
-        const xyz = head.indexOf('psd_xyz')
-        const mark = head.indexOf('shapers:')
-        if (xyz < 0) return null
+        const col = (name: string) => head.indexOf(name)
+        const ix = col('psd_x')
+        const iy = col('psd_y')
+        const iz = col('psd_z')
+        const ixyz = col('psd_xyz')
+        const mark = col('shapers:')
+        if (ixyz < 0) return null
 
-        const shapers: ShaperLine[] = []
+        const shapers: ShaperHead[] = []
         if (mark >= 0) {
             for (let i = mark + 1; i < head.length; i++) {
                 const m = /^(.+)\(([\d.]+)\)$/.exec(head[i].trim())
-                if (m) shapers.push({ name: m[1], freq: parseFloat(m[2]), vals: [] })
+                if (m) shapers.push({ name: m[1], freq: parseFloat(m[2]) })
             }
         }
 
-        const freq: number[] = []
-        const psd: number[] = []
+        const out: AxisData = { freq: [], x: [], y: [], z: [], xyz: [], shapers }
         for (let r = 1; r < lines.length; r++) {
             const cols = lines[r].split(',')
             const f = parseFloat(cols[0])
-            const p = parseFloat(cols[xyz])
-            if (isNaN(f) || isNaN(p)) continue
-            freq.push(f)
-            psd.push(p)
-            shapers.forEach((s, k) => s.vals.push(parseFloat(cols[mark + 1 + k]) || 0))
+            const total = parseFloat(cols[ixyz])
+            if (isNaN(f) || isNaN(total) || f > FMAX) continue
+            out.freq.push(f)
+            out.x.push(parseFloat(cols[ix]) || 0)
+            out.y.push(parseFloat(cols[iy]) || 0)
+            out.z.push(parseFloat(cols[iz]) || 0)
+            out.xyz.push(total)
         }
-        if (freq.length < 3) return null
+        if (out.freq.length < 3) return null
 
-        return { freq, psd, shapers }
+        return out
     }
 
-    // everything the SVG needs for one axis
-    chart(axis: string) {
+    // everything the SVG needs, worked out once per change
+    get charts(): Record<string, ChartModel | null> {
+        const result: Record<string, ChartModel | null> = {}
+        for (const axis of this.axes) result[axis] = this.buildChart(axis)
+
+        return result
+    }
+
+    buildChart(axis: string): ChartModel | null {
         const d = this.data[axis]
-        const empty = { area: '', psd: '', after: '', shapers: [] as any[], ticks: [] as any[], mark: null as number | null }
-        if (!d) return empty
+        if (!d) return null
 
-        const fmax = d.freq[d.freq.length - 1]
-        const fmin = 0
-        let vmax = Math.max(...d.psd)
-        if (!isFinite(vmax) || vmax <= 0) vmax = 1
-
-        const x = (f: number) => PL + ((f - fmin) / (fmax - fmin)) * (W - PL - PR)
-        const y = (v: number) => H - PB - (Math.min(v, vmax) / vmax) * (H - PT - PB)
-        const line = (vals: number[]) =>
-            vals.map((v, i) => (i === 0 ? 'M' : 'L') + x(d.freq[i]).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')
-
-        const psdPath = line(d.psd)
-        const area = psdPath + ' L' + x(fmax).toFixed(1) + ' ' + (H - PB) + ' L' + x(fmin).toFixed(1) + ' ' + (H - PB) + ' Z'
         const best = this.recommended[axis]
-        // like Klipper's own graph: each shaper's reduction ratio (0..1) on a second axis on the right,
-        // and the resonance curve after the recommended shaper on the main axis
-        const y2 = (v: number) => H - PB - Math.min(Math.max(v, 0), 1) * (H - PT - PB)
-        const ratio = (vals: number[]) =>
-            vals.map((v, i) => (i === 0 ? 'M' : 'L') + x(d.freq[i]).toFixed(1) + ' ' + y2(v).toFixed(1)).join(' ')
-        const lines = d.shapers.map((s) => ({
+        const x = (f: number) => PL + (f / FMAX) * (W - PL - PR)
+
+        // left axis: scientific notation like Klipper's own graph, steps of 0.5 or 1 unit
+        const vmax = Math.max(...d.xyz, 1e-30)
+        const exp = Math.floor(Math.log10(vmax))
+        const unit = Math.pow(10, exp)
+        const step = Math.ceil(vmax / unit) > 4 ? 1 : 0.5
+        const top = Math.ceil((vmax / unit) / step) * step * unit
+        const yL = (v: number) => H - PB - (Math.min(v, top) / top) * (H - PT - PB)
+        const yR = (r: number) => H - PB - Math.min(Math.max(r, 0), 1) * (H - PT - PB)
+
+        const trace = (freqs: number[], vals: number[], y: (v: number) => number) =>
+            vals.map((v, i) => (i === 0 ? 'M' : 'L') + x(freqs[i]).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')
+
+        const xTicks = []
+        for (let f = 0; f <= FMAX; f += 25) xTicks.push({ x: x(f), label: String(f) })
+        const yTicks = []
+        for (let v = 0; v <= top / unit + 1e-9; v += step) yTicks.push({ y: yL(v * unit), label: v.toFixed(1) })
+        const rTicks = []
+        for (let r = 0; r <= 1.0001; r += 0.2) rTicks.push({ y: yR(r), label: r.toFixed(1) })
+
+        const series = [
+            { name: 'X+Y+Z', color: '#b266ff', width: 2.2, path: trace(d.freq, d.xyz, yL) },
+            { name: 'X', color: '#ff5a5a', width: 1.6, path: trace(d.freq, d.x, yL) },
+            { name: 'Y', color: '#4cd964', width: 1.6, path: trace(d.freq, d.y, yL) },
+            { name: 'Z', color: '#4da3ff', width: 1.6, path: trace(d.freq, d.z, yL) },
+        ]
+
+        // shaper curves on a 0.5 Hz grid; the recommended one also gives the 'after shaper' line
+        const grid: number[] = []
+        for (let f = 0; f <= FMAX; f += 0.5) grid.push(f)
+        const shapers = d.shapers.map((s) => ({
             name: s.name,
             color: COLORS[s.name] ?? '#cccccc',
             best: !!best && best.type === s.name,
-            path: ratio(s.vals),
+            path: trace(grid, shaperResponse(s.name, s.freq, grid), yR),
         }))
+
+        let after = ''
         const chosen = d.shapers.find((s) => !!best && s.name === best.type)
-        const after = chosen ? line(chosen.vals.map((v, i) => v * d.psd[i])) : ''
+        if (chosen) {
+            const ratio = shaperResponse(chosen.name, chosen.freq, d.freq)
+            after = trace(
+                d.freq,
+                d.xyz.map((v, i) => v * ratio[i]),
+                yL
+            )
+        }
 
-        const ticks = []
-        for (let f = 0; f <= fmax; f += 20) ticks.push({ f, x: x(f) })
+        const fits = this.fits[axis] ?? []
+        const legendRight = d.shapers.map((s) => {
+            const fit = fits.find((f) => f.name === s.name)
+            const extra = fit
+                ? ', vibr=' + fit.vib.toFixed(1) + '%, sm~=' + fit.smooth.toFixed(3) + (fit.maxAccel ? ', accel<=' + fit.maxAccel : '')
+                : ''
 
-        return { area, psd: psdPath, after, shapers: lines, ticks, mark: best ? x(best.freq) : null }
+            return {
+                text: s.name.toUpperCase() + ' (' + s.freq.toFixed(1) + ' Hz' + extra + ')',
+                color: COLORS[s.name] ?? '#cccccc',
+                best: !!best && best.type === s.name,
+            }
+        })
+        if (best) legendRight.push({ text: 'Recommended shaper: ' + best.type.toUpperCase(), color: '', best: false })
+
+        const legendLeft = series.map((s) => ({ name: s.name, color: s.color }))
+        if (after) legendLeft.push({ name: 'After shaper', color: '#22e0ff' })
+
+        return {
+            expLabel: '1e' + exp,
+            xTicks,
+            yTicks,
+            rTicks,
+            series,
+            shapers,
+            after,
+            legendLeft,
+            legendRight,
+        }
     }
 }
 </script>
