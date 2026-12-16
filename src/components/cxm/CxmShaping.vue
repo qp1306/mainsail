@@ -518,7 +518,7 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         }
     }
 
-    // calibration_data_*.csv:  freq,psd_x,psd_y,psd_z,psd_xyz,shapers:,zv(59.0),mzv(...)...
+    // calibration_data_*.csv:  freq,psd_x,psd_y,psd_z,psd_xyz,shapers:,zv(59.0),mzv(...)...  (shaper columns are multipliers)
     parse(text: string): AxisData | null {
         const lines = text.trim().split(/\r?\n/)
         if (lines.length < 3) return null
@@ -575,7 +575,8 @@ export default class CxmShaping extends Mixins(CxmMixin) {
             name: s.name,
             color: COLORS[s.name] ?? '#cccccc',
             best: !!best && best.type === s.name,
-            path: line(s.vals),
+            // the file holds each shaper's response (1 = no reduction); what is left is that times the resonance curve
+            path: line(s.vals.map((v, i) => v * d.psd[i])),
         }))
 
         const ticks = []
