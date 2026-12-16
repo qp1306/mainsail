@@ -498,8 +498,10 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         this.recommended = recommended
         this.files = files
 
-        this.scanError = failed
-        if (failed) return 'failed'
+        // an error that shows up after the run finished (for example CXM's start-up message after a restart) is not a failure
+        const finished = done || this.axes.some((a) => recommended[a])
+        this.scanError = finished ? '' : failed
+        if (this.scanError) return 'failed'
 
         return done ? 'done' : 'running'
     }
