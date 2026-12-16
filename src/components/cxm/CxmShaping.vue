@@ -375,12 +375,23 @@ export default class CxmShaping extends Mixins(CxmMixin) {
     eventsChanged() {
         if (!this.running) return
 
+        const state = this.scan()
+        if (state === 'failed') this.finish(this.scanError)
+        else if (state === 'done') this.finish('')
+    }
+
+    scanError = ''
+    files: Record<string, string> = {}
+
+    // read the console lines since startedAt: fills fits / recommended / progress and says how far the run is
+    scan(): string {
         let axis = ''
         let done = false
         let failed = ''
         const fits: Record<string, Fit[]> = { x: [], y: [] }
         const recommended: Record<string, Recommended | null> = { x: null, y: null }
         const pendingAccel: Record<string, number> = {}
+        const files: Record<string, string> = {}
 
         for (const event of this.newEvents) {
             const text = String(event.message ?? '')
@@ -411,6 +422,9 @@ export default class CxmShaping extends Mixins(CxmMixin) {
             const rec = /Recommended shaper_type_(\w) = (\w+), shaper_freq_\w = ([\d.]+) Hz/.exec(text)
             if (rec) recommended[rec[1].toLowerCase()] = { type: rec[2], freq: parseFloat(rec[3]) }
 
+            const written = /calibration data written to \/tmp\/(calibration_data_(\w)_\S+\.csv) file/.exec(text)
+            if (written) files[written[2].toLowerCase()] = written[1]
+
             if (/SAVE_CONFIG command will update/.test(text)) done = true
             if (event.type === 'error' || text.startsWith('!! ')) failed = text.replace(/^!! /, '')
             if (event.type !== 'command') this.lastLine = text.split('\n')[0].slice(0, 140)
@@ -421,12 +435,12 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         }
         this.fits = fits
         this.recommended = recommended
+        this.files = files
 
-        if (failed) {
-            this.finish(failed)
-        } else if (done) {
-            this.finish('')
-        }
+        this.scanError = failed
+        if (failed) return 'failed'
+
+        return done ? 'done' : 'running'
     }
 
     // the toolhead is idle while Klipper calculates, so idle does not mean finished. Stop waiting if Klipper
@@ -438,6 +452,32 @@ export default class CxmShaping extends Mixins(CxmMixin) {
 
     get klipperState(): string {
         return this.$store.state.printer.webhooks?.state ?? 'ready'
+    }
+
+    // coming back to the page (or reloading it): pick up the last run from the console history and the files
+    mounted() {
+        const events: { date: Date; type: string; message: string }[] = this.$store.state.server.events ?? []
+        let last = -1
+        events.forEach((event, i) => {
+            if (event.type === 'command' && /SHAPER_CALIBRATE/i.test(String(event.message))) last = i
+        })
+        if (last < 0) {
+            this.loadFiles()
+
+            return
+        }
+
+        this.startedAt = new Date(events[last].date).getTime()
+        this.measuredWith = this.cxmCarriageText
+        const state = this.scan()
+        if (state === 'running' && this.klipperBusy) {
+            this.running = true
+            this.timer = setTimeout(() => this.finish('The measurement took too long. See the console.'), 15 * 60 * 1000)
+        } else if (state === 'failed') {
+            this.error = this.scanError
+        } else {
+            this.loadFiles()
+        }
     }
 
     beforeDestroy() {
@@ -465,7 +505,7 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const base = this.$store.getters['socket/getUrl'] + '/server/files/config/' + FOLDER + '/'
         for (const axis of this.axes) {
             try {
-                const res = await axios.get(base + 'calibration_data_' + axis + '_' + NAME + '.csv', {
+                const res = await axios.get(base + (this.files[axis] ?? 'calibration_data_' + axis + '_' + NAME + '.csv'), {
                     params: { t: Date.now() },
                     responseType: 'text',
                     transformResponse: (r) => r,
