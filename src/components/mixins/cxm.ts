@@ -22,6 +22,10 @@ export interface CxmTool {
     target: number | null
     color: string
     filament: string
+    changes: number | null // sensor-checked pick-ups (CXM.cfg 1.35+), null if not recorded
+    failPickup: number
+    failDropoff: number
+    retries: number // drop-offs that needed the gear turned back
 }
 
 export const CXM_DEFAULT_COLOR = '#5b6472'
@@ -35,7 +39,7 @@ function normHex(value: unknown): string | null {
 }
 
 // slicer lists arrive as arrays, as JSON text ('["PLA", "PETG"]') or as 'PLA;PETG'
-function splitList(value: unknown): string[] {
+export function splitList(value: unknown): string[] {
     if (Array.isArray(value)) return value.map((v) => String(v).trim())
     if (typeof value !== 'string' || value.trim() === '') return []
 
@@ -143,7 +147,8 @@ export default class CxmMixin extends Mixins(BaseMixin) {
             if (!known) continue
 
             const trim = trims[n] ?? trims[String(n)] ?? 0
-            const filament = [fileTypes[n], fileNames[n]]
+            // OrcaSlicer preset names end in "@System" (or "@<printer>"): drop that tag
+            const filament = [fileTypes[n], (fileNames[n] ?? '').replace(/\s*@\S+/g, '')]
                 .map((v) => (v ?? '').trim())
                 .filter((v) => v !== '')
                 .join(' · ')
@@ -164,6 +169,10 @@ export default class CxmMixin extends Mixins(BaseMixin) {
                 target: heater in printer ? (printer[heater].target ?? null) : null,
                 color: normHex(fileColors[n]) ?? CXM_DEFAULT_COLOR,
                 filament,
+                changes: p + 'changes' in vars ? parseInt(vars[p + 'changes']) : null,
+                failPickup: parseInt(vars[p + 'fail_pickup'] ?? 0),
+                failDropoff: parseInt(vars[p + 'fail_dropoff'] ?? 0),
+                retries: parseInt(vars[p + 'retry'] ?? 0),
             })
         }
 
