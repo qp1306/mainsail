@@ -134,11 +134,7 @@ export default class TheSidebar extends Mixins(NavigationMixin, BaseMixin, Theme
     isCxmPoint(point: NaviPoint): boolean {
         const to = point.to ?? ''
 
-        return (
-            to.startsWith('/cockpit') ||
-            to.startsWith('/cxm/') ||
-            ['/files', '/viewer', '/history'].includes(to)
-        )
+        return to.startsWith('/cockpit') || to.startsWith('/cxm/') || ['/files', '/viewer', '/history'].includes(to)
     }
 
     navGroupTitle(index: number): string {

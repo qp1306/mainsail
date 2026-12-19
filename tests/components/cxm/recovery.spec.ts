@@ -51,9 +51,7 @@ describe('cxm recovery', () => {
         ]
 
         it('returns the real reason, not the pause instructions or the stop line', () => {
-            expect(lastCxmError(events, t(5).getTime())).toBe(
-                'Pick-up of T2 NOT confirmed: the sensor sees no hotend.'
-            )
+            expect(lastCxmError(events, t(5).getTime())).toBe('Pick-up of T2 NOT confirmed: the sensor sees no hotend.')
         })
 
         it('ignores messages from before the problem started', () => {

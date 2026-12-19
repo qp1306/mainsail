@@ -9,13 +9,7 @@
         <div v-else class="pa-3">
             <svg :viewBox="'0 0 ' + width + ' ' + height" class="cxm-map" font-family="inherit">
                 <!-- printer travel area, seen from above: back at the top, door at the bottom -->
-                <rect
-                    :x="pad"
-                    :y="pad"
-                    :width="lim.x1 - lim.x0"
-                    :height="lim.y1 - lim.y0"
-                    rx="8"
-                    class="cxm-area" />
+                <rect :x="pad" :y="pad" :width="lim.x1 - lim.x0" :height="lim.y1 - lim.y0" rx="8" class="cxm-area" />
                 <text :x="pad + 8" :y="pad + 16" class="cxm-lbl">BACK OF PRINTER</text>
                 <text :x="pad + 8" :y="height - 6" class="cxm-lbl">FRONT · DOOR</text>
 
@@ -24,7 +18,10 @@
                     <rect :x="mesh.x" :y="mesh.y" :width="mesh.w" :height="mesh.h" rx="4" class="cxm-mesh" />
                     <text :x="mesh.x + 6" :y="mesh.y + 14" class="cxm-mesh-lbl">{{ mesh.label }}</text>
                 </template>
-                <g v-for="(point, index) in qglPoints" :key="'qgl' + index" :transform="'translate(' + point.x + ',' + point.y + ')'">
+                <g
+                    v-for="(point, index) in qglPoints"
+                    :key="'qgl' + index"
+                    :transform="'translate(' + point.x + ',' + point.y + ')'">
                     <circle r="5" class="cxm-qgl" />
                     <path d="M-8 0 H8 M0 -8 V8" class="cxm-qgl-cross" />
                 </g>
@@ -129,6 +126,7 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return this.lim.y1 - this.lim.y0 + this.pad * 2 + 54
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     get settings(): Record<string, any> {
         return this.$store.state.printer.configfile?.settings ?? {}
     }
@@ -136,7 +134,11 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
     // Klipper reports "70, 130" as [70, 130]; older versions may give the raw text
     numbers(value: unknown): number[] {
         if (Array.isArray(value)) return value.flat(2).map((v) => parseFloat(v))
-        if (typeof value === 'string') return value.split(/[\s,]+/).filter((v) => v !== '').map(parseFloat)
+        if (typeof value === 'string')
+            return value
+                .split(/[\s,]+/)
+                .filter((v) => v !== '')
+                .map(parseFloat)
 
         return []
     }

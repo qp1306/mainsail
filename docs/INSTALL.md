@@ -3,10 +3,12 @@
 Do this when the printer is idle. A Klipper restart during a print kills it.
 
 ## 1. Back up
+
 - Copy your whole Klipper config folder (`printer_data/config`) somewhere safe.
 - Note your current Mainsail version (Machine, Update Manager).
 
 ## 2. Klipper side
+
 1. Copy `printer-config/CXM.cfg` into your config folder.
 2. Add `[include CXM.cfg]` to your `printer.cfg`. Do **not** include `CXM_variables.cfg`.
 3. Edit `CXM.cfg` for your machine. At minimum:
@@ -19,6 +21,7 @@ Do this when the printer is idle. A Klipper restart during a print kills it.
 5. Restart Klipper, then type `CXM_HELP` in the console. `CXM_STATUS` always tells you the next step.
 
 ## 3. Mainsail side
+
 In `moonraker.conf`, replace your Mainsail update entry with:
 
 ```
@@ -33,4 +36,5 @@ Restart Moonraker, then Machine, Update Manager, Refresh, and update Mainsail. H
 You should see a Cockpit page with the CXM panels.
 
 ## 4. Going back
+
 Set `repo: mainsail-crew/mainsail`, refresh and update. Your Klipper config is untouched.

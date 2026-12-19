@@ -130,19 +130,52 @@
 
                         <!-- left legend: the curves -->
                         <g :transform="'translate(' + (PL + 10) + ' ' + (PT + 8) + ')'">
-                            <rect x="0" y="0" width="118" :height="charts[axis].legendLeft.length * 20 + 8" rx="5" fill="rgba(15,20,32,0.85)" stroke="#2a3550" />
+                            <rect
+                                x="0"
+                                y="0"
+                                width="118"
+                                :height="charts[axis].legendLeft.length * 20 + 8"
+                                rx="5"
+                                fill="rgba(15,20,32,0.85)"
+                                stroke="#2a3550" />
                             <g v-for="(l, i) in charts[axis].legendLeft" :key="l.name">
-                                <line x1="8" :y1="i * 20 + 17" x2="30" :y2="i * 20 + 17" :stroke="l.color" stroke-width="3" />
+                                <line
+                                    x1="8"
+                                    :y1="i * 20 + 17"
+                                    x2="30"
+                                    :y2="i * 20 + 17"
+                                    :stroke="l.color"
+                                    stroke-width="3" />
                                 <text x="38" :y="i * 20 + 21" fill="#e6ebf5" font-size="12">{{ l.name }}</text>
                             </g>
                         </g>
 
                         <!-- right legend: the shapers -->
                         <g :transform="'translate(' + (W - PR - 392) + ' ' + (PT + 8) + ')'">
-                            <rect x="0" y="0" width="384" :height="charts[axis].legendRight.length * 18 + 10" rx="5" fill="rgba(15,20,32,0.85)" stroke="#2a3550" />
+                            <rect
+                                x="0"
+                                y="0"
+                                width="384"
+                                :height="charts[axis].legendRight.length * 18 + 10"
+                                rx="5"
+                                fill="rgba(15,20,32,0.85)"
+                                stroke="#2a3550" />
                             <g v-for="(l, i) in charts[axis].legendRight" :key="'lr' + i">
-                                <line v-if="l.color" x1="8" :y1="i * 18 + 16" x2="30" :y2="i * 18 + 16" :stroke="l.color" stroke-width="2.4" :stroke-dasharray="l.best ? '9 3 2 3' : '2 3'" />
-                                <text :x="l.color ? 38 : 10" :y="i * 18 + 20" fill="#e6ebf5" font-size="11" :font-weight="l.color ? 400 : 700">
+                                <line
+                                    v-if="l.color"
+                                    x1="8"
+                                    :y1="i * 18 + 16"
+                                    x2="30"
+                                    :y2="i * 18 + 16"
+                                    :stroke="l.color"
+                                    stroke-width="2.4"
+                                    :stroke-dasharray="l.best ? '9 3 2 3' : '2 3'" />
+                                <text
+                                    :x="l.color ? 38 : 10"
+                                    :y="i * 18 + 20"
+                                    fill="#e6ebf5"
+                                    font-size="11"
+                                    :font-weight="l.color ? 400 : 700">
                                     {{ l.text }}
                                 </text>
                             </g>
@@ -181,9 +214,14 @@
 
             <div class="cxm-shp-save">
                 <div class="cxm-shp-small">
-                    Save writes these to printer.cfg and restarts Klipper. Until then they only last until the next restart.
+                    Save writes these to printer.cfg and restarts Klipper. Until then they only last until the next
+                    restart.
                 </div>
-                <button type="button" class="cxm-btn cxm-btn-main" :disabled="printing || klipperBusy" @click="saveDialog = true">
+                <button
+                    type="button"
+                    class="cxm-btn cxm-btn-main"
+                    :disabled="printing || klipperBusy"
+                    @click="saveDialog = true">
                     Save to printer.cfg
                 </button>
             </div>
@@ -218,8 +256,8 @@
                 <v-card-title>Save to printer.cfg?</v-card-title>
                 <v-card-text>
                     <p>
-                        This replaces the shaper type and frequency for X and Y in printer.cfg and restarts Klipper.
-                        Do not do this during a print.
+                        This replaces the shaper type and frequency for X and Y in printer.cfg and restarts Klipper. Do
+                        not do this during a print.
                     </p>
                 </v-card-text>
                 <v-card-actions>
@@ -464,9 +502,10 @@ export default class CxmShaping extends Mixins(CxmMixin) {
                 this.progressAxis = axis
             }
 
-            const fit = /Fitted shaper '(\w+)' frequency = ([\d.]+) Hz \(vibrations = ([\d.]+)%, smoothing ~= ([\d.]+)\)/.exec(
-                text
-            )
+            const fit =
+                /Fitted shaper '(\w+)' frequency = ([\d.]+) Hz \(vibrations = ([\d.]+)%, smoothing ~= ([\d.]+)\)/.exec(
+                    text
+                )
             if (fit && axis) {
                 fits[axis].push({
                     name: fit[1],
@@ -535,7 +574,10 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const state = this.scan()
         if (state === 'running' && this.klipperBusy) {
             this.running = true
-            this.timer = setTimeout(() => this.finish('The measurement took too long. See the console.'), 15 * 60 * 1000)
+            this.timer = setTimeout(
+                () => this.finish('The measurement took too long. See the console.'),
+                15 * 60 * 1000
+            )
         } else if (state === 'failed') {
             this.error = this.scanError
         } else {
@@ -568,13 +610,16 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const base = this.$store.getters['socket/getUrl'] + '/server/files/config/' + FOLDER + '/'
         for (const axis of this.axes) {
             try {
-                const res = await axios.get(base + (this.files[axis] ?? 'calibration_data_' + axis + '_' + NAME + '.csv'), {
-                    params: { t: Date.now() },
-                    responseType: 'text',
-                    transformResponse: (r) => r,
-                })
+                const res = await axios.get(
+                    base + (this.files[axis] ?? 'calibration_data_' + axis + '_' + NAME + '.csv'),
+                    {
+                        params: { t: Date.now() },
+                        responseType: 'text',
+                        transformResponse: (r) => r,
+                    }
+                )
                 this.$set(this.data, axis, this.parse(String(res.data)))
-            } catch (e) {
+            } catch {
                 this.$set(this.data, axis, null)
                 this.fileError = 'The graph data was not found at config/' + FOLDER + '.'
             }
@@ -642,7 +687,7 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const exp = Math.floor(Math.log10(vmax))
         const unit = Math.pow(10, exp)
         const step = Math.ceil(vmax / unit) > 4 ? 1 : 0.5
-        const top = Math.ceil((vmax / unit) / step) * step * unit
+        const top = Math.ceil(vmax / unit / step) * step * unit
         const yL = (v: number) => H - PB - (Math.min(v, top) / top) * (H - PT - PB)
         const yR = (r: number) => H - PB - Math.min(Math.max(r, 0), 1) * (H - PT - PB)
 
@@ -688,7 +733,11 @@ export default class CxmShaping extends Mixins(CxmMixin) {
         const legendRight = d.shapers.map((s) => {
             const fit = fits.find((f) => f.name === s.name)
             const extra = fit
-                ? ', vibr=' + fit.vib.toFixed(1) + '%, sm~=' + fit.smooth.toFixed(3) + (fit.maxAccel ? ', accel<=' + fit.maxAccel : '')
+                ? ', vibr=' +
+                  fit.vib.toFixed(1) +
+                  '%, sm~=' +
+                  fit.smooth.toFixed(3) +
+                  (fit.maxAccel ? ', accel<=' + fit.maxAccel : '')
                 : ''
 
             return {

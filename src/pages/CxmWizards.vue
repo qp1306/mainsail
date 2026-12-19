@@ -170,8 +170,7 @@
                         <miniconsole-panel v-else-if="part === 'console'" :key="part" />
                     </template>
                 </v-col>
-                <v-col
-                    :class="sidePanels.length ? 'col-12 col-lg-6 d-flex flex-column cxm-fill-last' : 'col-12'">
+                <v-col :class="sidePanels.length ? 'col-12 col-lg-6 d-flex flex-column cxm-fill-last' : 'col-12'">
                     <div class="cxm-wiz-panel cxm-wiz-picture pa-3 mb-3 mb-md-6">
                         <cxm-wizard-graphic :scene="current.scene" :tool-numbers="toolNumbers" :colors="colors" />
                         <p class="cxm-wiz-caption">{{ current.caption }}</p>
@@ -282,10 +281,37 @@ interface Wizard {
 }
 
 const WIZARDS: Wizard[] = [
-    { id: 'dock', title: 'Dock setup', subtitle: 'Teach the printer where a hotend parks', icon: mdiWarehouse, order: '1', next: 'test' },
-    { id: 'test', title: 'Pick-up test', subtitle: 'Pick up and drop off again and again', icon: mdiRepeat, order: '2', next: 'camera' },
-    { id: 'camera', title: 'Camera XY', subtitle: 'Line every nozzle up with T0', icon: mdiCameraOutline, order: '3', next: 'z' },
-    { id: 'z', title: 'Z calibrate', subtitle: 'Measure each hotend\'s height against T0', icon: mdiAxisArrow, order: '4' },
+    {
+        id: 'dock',
+        title: 'Dock setup',
+        subtitle: 'Teach the printer where a hotend parks',
+        icon: mdiWarehouse,
+        order: '1',
+        next: 'test',
+    },
+    {
+        id: 'test',
+        title: 'Pick-up test',
+        subtitle: 'Pick up and drop off again and again',
+        icon: mdiRepeat,
+        order: '2',
+        next: 'camera',
+    },
+    {
+        id: 'camera',
+        title: 'Camera XY',
+        subtitle: 'Line every nozzle up with T0',
+        icon: mdiCameraOutline,
+        order: '3',
+        next: 'z',
+    },
+    {
+        id: 'z',
+        title: 'Z calibrate',
+        subtitle: "Measure each hotend's height against T0",
+        icon: mdiAxisArrow,
+        order: '4',
+    },
     {
         id: 'carto',
         title: 'Probe & first layer',
@@ -302,7 +328,7 @@ const WIZARD_KEY = 'cxm.wizard'
 function loadWizard(): string {
     try {
         return window.localStorage.getItem(WIZARD_KEY) ?? 'dock'
-    } catch (e) {
+    } catch {
         return 'dock'
     }
 }
@@ -394,9 +420,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
 
     // heaters that are wired: the bed and every extruder that reports a temperature
     get wiredHeaters(): { name: string; label: string }[] {
-        const heaters = this.cxmTools
-            .filter((t) => t.temp !== null)
-            .map((t) => ({ name: t.heater, label: 'T' + t.n }))
+        const heaters = this.cxmTools.filter((t) => t.temp !== null).map((t) => ({ name: t.heater, label: 'T' + t.n }))
         if (this.$store.state.printer.heater_bed) heaters.push({ name: 'heater_bed', label: 'Bed' })
 
         return heaters
@@ -411,8 +435,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     }
 
     get unavailable(): string {
-        if (!this.cxmInstalled && ['dock', 'test', 'camera', 'z'].includes(this.wizard))
-            return 'CXM macros not found.'
+        if (!this.cxmInstalled && ['dock', 'test', 'camera', 'z'].includes(this.wizard)) return 'CXM macros not found.'
         if (this.wizard === 'carto' && !this.macroExists('CXM_Z_BIAS_TEST'))
             return 'Needs CXM.cfg v1.22 or newer (CXM_Z_BIAS_TEST is missing). Upload it and restart Klipper.'
         if (this.wizard === 'pid' && this.wiredHeaters.length === 0) return 'No wired heaters found.'
@@ -504,7 +527,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                     {
                         title: 'Calibrate Z',
                         command: 'CXM_Z_CALIBRATE APPLY=1',
-                        caption: 'Each enabled hotend is heated to 140 °C and touches down 3 times; its height against T0 is saved.',
+                        caption:
+                            'Each enabled hotend is heated to 140 °C and touches down 3 times; its height against T0 is saved.',
                         scene: { kind: 'touch', tool: 0, note: '3 touches each · 140 °C' },
                         panels: ['console'],
                         warning: 'Hotends get hot.',
@@ -564,7 +588,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                     {
                         title: 'Measure',
                         command: 'SHAPER_CALIBRATE',
-                        caption: 'The toolhead shakes along X, then Y, while the accelerometer listens. It is loud; that is normal.',
+                        caption:
+                            'The toolhead shakes along X, then Y, while the accelerometer listens. It is loud; that is normal.',
                         scene: { kind: 'shake', tool: 0 },
                         panels: ['console'],
                         ready: this.homedAll,
@@ -694,19 +719,21 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                 {
                     title: 'Save (Klipper restarts)',
                     command: 'SAVE_CONFIG',
-                    caption: 'The new scan model is written to printer.cfg and Klipper restarts. Heaters go off; T0 stays on the carriage.',
+                    caption:
+                        'The new scan model is written to printer.cfg and Klipper restarts. Heaters go off; T0 stays on the carriage.',
                     scene: { kind: 'config', tool: 0 },
                     panels: ['console'],
                 },
                 restart(
                     'T0 is on, home, reheat',
                     `CXM_CARTO_HEAT BED=${bed}`,
-                    'After the restart CXM does not know T0 is on: this tells it, homes everything with the new model and heats again.',
+                    'After the restart CXM does not know T0 is on: this tells it, homes everything with the new model and heats again.'
                 ),
                 {
                     title: 'Touch calibrate',
                     command: 'CARTOGRAPHER_TOUCH_CALIBRATE',
-                    caption: 'T0 taps the bed many times so Cartographer can set the Touch trigger threshold for this probe and mount.',
+                    caption:
+                        'T0 taps the bed many times so Cartographer can set the Touch trigger threshold for this probe and mount.',
                     scene: { kind: 'touch', tool: 0, note: 'many touches · 140 °C' },
                     panels: ['console'],
                     warning: 'T0 is hot.',
@@ -729,8 +756,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                 restart(
                     'T0 is on, home, park T0',
                     'CXM_UNLOAD',
-                    'Tells CXM that T0 is on, homes, then parks T0 so the carriage is empty for the first-layer test.',
-                ),
+                    'Tells CXM that T0 is on, homes, then parks T0 so the carriage is empty for the first-layer test.'
+                )
             )
         } else {
             steps.push({
@@ -758,11 +785,12 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
             {
                 title: 'Verify',
                 command: 'CXM_Z_VERIFY',
-                caption: 'Checks the saved heights with 5 touches each. All should PASS. Then run a short multi-colour print.',
+                caption:
+                    'Checks the saved heights with 5 touches each. All should PASS. Then run a short multi-colour print.',
                 scene: { kind: 'touch', tool: 2, note: '5 touches each' },
                 panels: ['console'],
                 warning: 'Hotends get hot.',
-            },
+            }
         )
 
         return steps
@@ -773,7 +801,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         this.reset()
         try {
             window.localStorage.setItem(WIZARD_KEY, id)
-        } catch (e) {
+        } catch {
             // private mode: just won't be remembered
         }
     }

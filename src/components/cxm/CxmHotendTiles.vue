@@ -65,7 +65,7 @@ export default class CxmHotendTiles extends Mixins(CxmMixin) {
     }
 
     // hotend changes move the machine: locked during a print
-    isLocked(_name: string): boolean {
+    isLocked(): boolean {
         return this.printing
     }
 

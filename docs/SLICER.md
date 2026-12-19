@@ -32,13 +32,13 @@ OrcaSlicer counts layers from 0, so the `+ 1` makes the first layer show as 1.
 
 ## What each part does
 
-| Part | Meaning |
-|---|---|
-| `SET_PRINT_STATS_INFO TOTAL_LAYER=` | Gives Mainsail the total layer count (the layer change G-code sends the current one) |
-| `BED_TEMP=` | Bed temperature for the first layer |
-| `TOOL=` | The hotend that prints first (`[initial_tool]`) |
-| `T0_TEMP=` ... `T4_TEMP=` | First-layer temperature for each hotend **the print uses**. The `{if is_extruder_used[n]}` wrappers leave out hotends the model does not need, so CXM only heats and checks the ones it will use |
-| `TOOL_CHANGES=` | Total number of hotend changes in the print, for the "432 / 813 changes" counter on the Cockpit. With one hotend, CXM treats it as a single-colour print |
+| Part                                | Meaning                                                                                                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SET_PRINT_STATS_INFO TOTAL_LAYER=` | Gives Mainsail the total layer count (the layer change G-code sends the current one)                                                                                                             |
+| `BED_TEMP=`                         | Bed temperature for the first layer                                                                                                                                                              |
+| `TOOL=`                             | The hotend that prints first (`[initial_tool]`)                                                                                                                                                  |
+| `T0_TEMP=` ... `T4_TEMP=`           | First-layer temperature for each hotend **the print uses**. The `{if is_extruder_used[n]}` wrappers leave out hotends the model does not need, so CXM only heats and checks the ones it will use |
+| `TOOL_CHANGES=`                     | Total number of hotend changes in the print, for the "432 / 813 changes" counter on the Cockpit. With one hotend, CXM treats it as a single-colour print                                         |
 
 ## More than five hotends
 
@@ -50,6 +50,7 @@ For T5 and up, add the same pattern, for example:
 ```
 
 ## Before you print
+
 - Enable only the hotends you have. A print that uses a hotend that is switched off, or has no saved dock,
   is refused before anything heats (`CXM_PRINT_CHECK` runs on the hotends found in the `Tn_TEMP` values).
 - Do not add your own homing, bed heating or purge lines to the start G-code. `PRINT_START` already does them.
@@ -78,17 +79,17 @@ These settings are in OrcaSlicer's **Printer settings** and are easy to get wron
 
 Keep every acceleration at or under `max_accel`. A sensible set for `max_accel: 6000`:
 
-| Setting | Value |
-|---|---|
-| Normal printing | 6000 |
-| Outer wall | 4000 |
-| Inner wall | 6000 |
-| Bridge | 50% |
+| Setting                              | Value                          |
+| ------------------------------------ | ------------------------------ |
+| Normal printing                      | 6000                           |
+| Outer wall                           | 4000                           |
+| Inner wall                           | 6000                           |
+| Bridge                               | 50%                            |
 | Sparse infill, internal solid infill | 100% (follows Normal printing) |
-| First layer | 500 |
-| Top surface | 3000 |
-| Travel | 3400 |
-| accel_to_decel | on, 50% |
+| First layer                          | 500                            |
+| Top surface                          | 3000                           |
+| Travel                               | 3400                           |
+| accel_to_decel                       | on, 50%                        |
 
 Speeds around 100 to 140 mm/s suit this, limited mainly by the filament's maximum volumetric speed. Slow the top
 surface to about 80 to 90 mm/s for a smoother finish.

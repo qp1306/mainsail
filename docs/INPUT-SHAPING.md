@@ -66,10 +66,10 @@ Klipper's own.
 
 ![Example input shaping graph](images/shaping-graph-example.png)
 
-| Axis | Recommended | Vibration left | Smoothing | Highest acceleration it suits |
-|---|---|---|---|---|
-| X | `mzv` at 93.4 Hz | 0.5% | 0.055 | 23,700 mm/s² |
-| Y | `2hump_ei` at 85.2 Hz | 0.0% | 0.129 | 4,200 mm/s² |
+| Axis | Recommended           | Vibration left | Smoothing | Highest acceleration it suits |
+| ---- | --------------------- | -------------- | --------- | ----------------------------- |
+| X    | `mzv` at 93.4 Hz      | 0.5%           | 0.055     | 23,700 mm/s²                  |
+| Y    | `2hump_ei` at 85.2 Hz | 0.0%           | 0.129     | 4,200 mm/s²                   |
 
 ## Choosing max_accel and square_corner_velocity
 
@@ -77,11 +77,11 @@ The "highest acceleration it suits" figure is the most the shaper can run before
 on your `square_corner_velocity`: a high value leaves less room. These are the author's Y numbers for the same measurement:
 
 | square_corner_velocity | Y `2hump_ei` highest acceleration |
-|---|---|
-| 21 | 4,200 |
-| 13 | about 6,500 |
-| 10 | about 7,300 |
-| 5 | about 7,700 |
+| ---------------------- | --------------------------------- |
+| 21                     | 4,200                             |
+| 13                     | about 6,500                       |
+| 10                     | about 7,300                       |
+| 5                      | about 7,700                       |
 
 Set `max_accel` in `[printer]` at or under the lower of your two axes. The author lowered `square_corner_velocity`
 from 21 to 13 and kept `max_accel: 6000`. After you change it, measure again so the page shows the real figure.

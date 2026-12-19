@@ -2,6 +2,7 @@
     <panel :icon="mdiPrinter3dNozzle" title="CXM Tools" card-class="cxm-tools-panel" :collapsible="true">
         <template #buttons-title>
             <span v-if="changeText" class="cxm-heading-changes">{{ changeText }}</span>
+            <span v-if="timeText" class="cxm-heading-changes text--secondary">{{ timeText }}</span>
         </template>
         <v-card-text v-if="!cxmInstalled" class="text--disabled">
             CXM macros not found. Add [include CXM.cfg] to printer.cfg.
@@ -10,7 +11,9 @@
             <v-alert v-if="alertText" dense text type="error" class="ma-3 mb-0">{{ alertText }}</v-alert>
             <div class="d-flex flex-wrap align-center px-4 pt-4">
                 <div class="cxm-mounted mr-6 mb-3" :style="mountedStyle">
-                    <span v-if="mountedTool" class="cxm-ball" :style="ballStyle(mountedTool.color)">T{{ mountedTool.n }}</span>
+                    <span v-if="mountedTool" class="cxm-ball" :style="ballStyle(mountedTool.color)">
+                        T{{ mountedTool.n }}
+                    </span>
                     <span class="cxm-mounted-text">{{ mountedText }}</span>
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
@@ -19,7 +22,9 @@
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TOOL OFFSET</small>
-                    <span>{{ mountedTool ? 'X' + fmt(mountedTool.offX, 2) + ' Y' + fmt(mountedTool.offY, 2) : '–' }}</span>
+                    <span>
+                        {{ mountedTool ? 'X' + fmt(mountedTool.offX, 2) + ' Y' + fmt(mountedTool.offY, 2) : '–' }}
+                    </span>
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TRIM</small>
@@ -41,13 +46,18 @@
                         <th>OFFSET X / Y</th>
                         <th>OFFSET Z</th>
                         <th>CAL</th>
+                        <th>CHANGES</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr
                         v-for="tool in cxmTools"
                         :key="tool.n"
-                        :class="{ 'cxm-active': tool.n === cxmTool, 'cxm-off': !tool.enabled, 'cxm-pick': canPick(tool) }"
+                        :class="{
+                            'cxm-active': tool.n === cxmTool,
+                            'cxm-off': !tool.enabled,
+                            'cxm-pick': canPick(tool),
+                        }"
                         :title="canPick(tool) ? 'Click to change to T' + tool.n : ''"
                         @click="pick(tool)">
                         <td>
@@ -73,6 +83,14 @@
                                 <span :class="['cxm-badge', tool.xyOk ? 'cxm-ok' : 'cxm-no']">XY</span>
                                 <span :class="['cxm-badge', tool.zOk ? 'cxm-ok' : 'cxm-no']">Z</span>
                             </template>
+                        </td>
+                        <td class="text-no-wrap" :title="statsTitle(tool)">
+                            <template v-if="tool.changes !== null">
+                                {{ tool.changes }}
+                                <span v-if="failures(tool)" class="error--text ml-1">{{ failures(tool) }} failed</span>
+                                <span v-if="tool.retries" class="warning--text ml-1">{{ tool.retries }} retry</span>
+                            </template>
+                            <span v-else class="text--disabled">–</span>
                         </td>
                     </tr>
                 </tbody>
@@ -133,8 +151,7 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
 
     get alertText(): string {
         const state = this.cxmState
-        if (parseInt(state.pending ?? 0) === 1)
-            return 'Print paused by CXM: follow the steps on the Recovery tab.'
+        if (parseInt(state.pending ?? 0) === 1) return 'Print paused by CXM: follow the steps on the Recovery tab.'
         // a tool change in progress passes through "unknown" on purpose: don't flash an error.
         // Only while Klipper is still executing commands: if a change fails, Klipper stops,
         // and the warning shows even if CXM's busy flag was never cleared.
@@ -166,6 +183,39 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
         if (total < 0) return count + ' changes'
 
         return count + ' / ' + total + ' changes'
+    }
+
+    // "last 9.8 s · avg 10.2 s": how long hotend-to-hotend changes take (CXM.cfg 1.35+).
+    // The average covers the changes counted in this print, so it shows only while printing.
+    get timeText(): string {
+        const last = parseFloat(this.cxmState.change_last ?? 0)
+        if (!(last > 0)) return ''
+        const n = parseInt(this.cxmState.change_n ?? 0)
+        const avg = n > 0 ? parseFloat(this.cxmState.change_sum ?? 0) / n : 0
+        let text = 'last ' + last.toFixed(1) + ' s'
+        if (this.printing && avg > 0) text += ' · avg ' + avg.toFixed(1) + ' s'
+
+        return text
+    }
+
+    failures(tool: CxmTool): number {
+        return tool.failPickup + tool.failDropoff
+    }
+
+    statsTitle(tool: CxmTool): string {
+        if (tool.changes === null) return 'Not recorded yet (needs CXM.cfg 1.35)'
+
+        return (
+            tool.changes +
+            ' sensor-checked pick-ups, ' +
+            tool.failPickup +
+            ' failed pick-ups, ' +
+            tool.failDropoff +
+            ' failed drop-offs, ' +
+            tool.retries +
+            ' drop-offs freed by turning the gear back. Reset: CXM_STATS_RESET TOOL=' +
+            tool.n
+        )
     }
 
     // the row can be clicked to change to that hotend: it has a Tn macro, it isn't the one

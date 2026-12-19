@@ -373,7 +373,7 @@ function loadList(key: string): string[] {
     try {
         const value = JSON.parse(window.localStorage.getItem(key) ?? '[]')
         return Array.isArray(value) ? value : []
-    } catch (e) {
+    } catch {
         return []
     }
 }
@@ -381,7 +381,7 @@ function loadList(key: string): string[] {
 function saveList(key: string, list: string[]) {
     try {
         window.localStorage.setItem(key, JSON.stringify(list))
-    } catch (e) {
+    } catch {
         // private mode or storage full: just won't persist
     }
 }

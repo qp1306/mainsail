@@ -21,7 +21,7 @@ function splitList(value: unknown): string[] {
         try {
             const parsed = JSON.parse(text)
             if (Array.isArray(parsed)) return parsed.map((v) => String(v).trim())
-        } catch (e) {
+        } catch {
             // not JSON after all: fall through to the ';' split
         }
     }

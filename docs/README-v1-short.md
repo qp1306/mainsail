@@ -34,17 +34,17 @@ Everything else in Mainsail works as normal.
 
 ## What is in this repo
 
-| Path | What |
-|---|---|
-| `src/` | Mainsail with the CXM pages and panels (`src/pages/Cockpit.vue`, `CxmWizards.vue`, `CxmMacros.vue`, `src/components/cxm/`) |
-| `printer-config/CXM.cfg` | The Klipper macros the pages talk to (about 30 `CXM_*` commands). **The pages do nothing without it.** |
-| `printer-config/printer.example.cfg` | The owner's `printer.cfg`, for reference only (PRINT_START, PRINT_END, PAUSE, RESUME) |
-| `printer-config/CXM_variables.example.cfg` | Empty saved-data file. CXM fills it in. |
-| `docs/INSTALL.md` | Step-by-step install |
-| `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up, in order |
-| `docs/SLICER.md` | OrcaSlicer machine start and end G-code |
-| `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
-| `README-mainsail.md` | The original Mainsail README |
+| Path                                       | What                                                                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/`                                     | Mainsail with the CXM pages and panels (`src/pages/Cockpit.vue`, `CxmWizards.vue`, `CxmMacros.vue`, `src/components/cxm/`) |
+| `printer-config/CXM.cfg`                   | The Klipper macros the pages talk to (about 30 `CXM_*` commands). **The pages do nothing without it.**                     |
+| `printer-config/printer.example.cfg`       | The owner's `printer.cfg`, for reference only (PRINT_START, PRINT_END, PAUSE, RESUME)                                      |
+| `printer-config/CXM_variables.example.cfg` | Empty saved-data file. CXM fills it in.                                                                                    |
+| `docs/INSTALL.md`                          | Step-by-step install                                                                                                       |
+| `docs/FIRST-RUN.md`                        | Dock, test, camera and Z set-up, in order                                                                                  |
+| `docs/SLICER.md`                           | OrcaSlicer machine start and end G-code                                                                                    |
+| `docs/ADD-REMOVE-TOOLS.md`                 | How to add, disable and remove a hotend                                                                                    |
+| `README-mainsail.md`                       | The original Mainsail README                                                                                               |
 
 The pages and `CXM.cfg` are a pair. This fork is built for `CXM.cfg` v1.34 (the CXM panels only show data once the CXM_* macros exist).
 
