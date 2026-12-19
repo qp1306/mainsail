@@ -46,7 +46,6 @@
                         <th>OFFSET X / Y</th>
                         <th>OFFSET Z</th>
                         <th>CAL</th>
-                        <th>CHANGES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -66,7 +65,18 @@
                                 <strong>T{{ tool.n }}</strong>
                             </div>
                         </td>
-                        <td class="text--secondary cxm-filament" :title="tool.filament">{{ tool.filament || '–' }}</td>
+                        <td class="cxm-filament">
+                            <div class="text--secondary cxm-ellipsis" :title="tool.filament">
+                                {{ tool.filament || '–' }}
+                            </div>
+                            <div v-if="tool.changes !== null" class="cxm-stats" :title="statsTitle(tool)">
+                                {{ tool.changes }} changes
+                                <span v-if="failures(tool)" class="cxm-stat-fail">· {{ failures(tool) }} failed</span>
+                                <span v-if="tool.retries" class="cxm-stat-retry">
+                                    · {{ tool.retries }} {{ tool.retries === 1 ? 'retry' : 'retries' }}
+                                </span>
+                            </div>
+                        </td>
                         <td>
                             <template v-if="tool.temp !== null">
                                 <strong>{{ Math.round(tool.temp) }}°</strong>
@@ -83,14 +93,6 @@
                                 <span :class="['cxm-badge', tool.xyOk ? 'cxm-ok' : 'cxm-no']">XY</span>
                                 <span :class="['cxm-badge', tool.zOk ? 'cxm-ok' : 'cxm-no']">Z</span>
                             </template>
-                        </td>
-                        <td class="text-no-wrap" :title="statsTitle(tool)">
-                            <template v-if="tool.changes !== null">
-                                {{ tool.changes }}
-                                <span v-if="failures(tool)" class="error--text ml-1">{{ failures(tool) }} failed</span>
-                                <span v-if="tool.retries" class="warning--text ml-1">{{ tool.retries }} retry</span>
-                            </template>
-                            <span v-else class="text--disabled">–</span>
                         </td>
                     </tr>
                 </tbody>
@@ -313,8 +315,28 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
 
 .cxm-table td.cxm-filament {
     max-width: 220px;
+}
+
+.cxm-ellipsis {
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.cxm-stats {
+    font-size: 11px;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+}
+
+.cxm-stat-fail {
+    color: #ff4d5e;
+    font-weight: 700;
+}
+
+.cxm-stat-retry {
+    color: #ff8a1f;
+    font-weight: 700;
 }
 
 .cxm-table tr.cxm-active td {
