@@ -89,7 +89,7 @@
                         <td class="text-no-wrap">
                             <span v-if="!tool.enabled" class="cxm-badge">OFF</span>
                             <span v-if="tool.n === 0" class="cxm-badge cxm-ok">REF</span>
-                            <template v-else>
+                            <template v-else-if="tool.enabled">
                                 <span :class="['cxm-badge', tool.xyOk ? 'cxm-ok' : 'cxm-no']">XY</span>
                                 <span :class="['cxm-badge', tool.zOk ? 'cxm-ok' : 'cxm-no']">Z</span>
                             </template>
