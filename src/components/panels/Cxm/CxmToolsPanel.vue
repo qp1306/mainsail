@@ -2,6 +2,7 @@
     <panel :icon="mdiPrinter3dNozzle" title="CXM Tools" card-class="cxm-tools-panel" :collapsible="true">
         <template #buttons-title>
             <span v-if="changeText" class="cxm-heading-changes">{{ changeText }}</span>
+            <span v-if="timeText" class="cxm-heading-changes text--secondary">{{ timeText }}</span>
         </template>
         <v-card-text v-if="!cxmInstalled" class="text--disabled">
             CXM macros not found. Add [include CXM.cfg] to printer.cfg.
@@ -41,6 +42,7 @@
                         <th>OFFSET X / Y</th>
                         <th>OFFSET Z</th>
                         <th>CAL</th>
+                        <th>CHANGES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -73,6 +75,14 @@
                                 <span :class="['cxm-badge', tool.xyOk ? 'cxm-ok' : 'cxm-no']">XY</span>
                                 <span :class="['cxm-badge', tool.zOk ? 'cxm-ok' : 'cxm-no']">Z</span>
                             </template>
+                        </td>
+                        <td class="text-no-wrap" :title="statsTitle(tool)">
+                            <template v-if="tool.changes !== null">
+                                {{ tool.changes }}
+                                <span v-if="failures(tool)" class="error--text ml-1">{{ failures(tool) }} failed</span>
+                                <span v-if="tool.retries" class="warning--text ml-1">{{ tool.retries }} retry</span>
+                            </template>
+                            <span v-else class="text--disabled">–</span>
                         </td>
                     </tr>
                 </tbody>
@@ -166,6 +176,39 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
         if (total < 0) return count + ' changes'
 
         return count + ' / ' + total + ' changes'
+    }
+
+    // "last 9.8 s · avg 10.2 s": how long hotend-to-hotend changes take (CXM.cfg 1.35+).
+    // The average covers the changes counted in this print, so it shows only while printing.
+    get timeText(): string {
+        const last = parseFloat(this.cxmState.change_last ?? 0)
+        if (!(last > 0)) return ''
+        const n = parseInt(this.cxmState.change_n ?? 0)
+        const avg = n > 0 ? parseFloat(this.cxmState.change_sum ?? 0) / n : 0
+        let text = 'last ' + last.toFixed(1) + ' s'
+        if (this.printing && avg > 0) text += ' · avg ' + avg.toFixed(1) + ' s'
+
+        return text
+    }
+
+    failures(tool: CxmTool): number {
+        return tool.failPickup + tool.failDropoff
+    }
+
+    statsTitle(tool: CxmTool): string {
+        if (tool.changes === null) return 'Not recorded yet (needs CXM.cfg 1.35)'
+
+        return (
+            tool.changes +
+            ' sensor-checked pick-ups, ' +
+            tool.failPickup +
+            ' failed pick-ups, ' +
+            tool.failDropoff +
+            ' failed drop-offs, ' +
+            tool.retries +
+            ' drop-offs freed by turning the gear back. Reset: CXM_STATS_RESET TOOL=' +
+            tool.n
+        )
     }
 
     // the row can be clicked to change to that hotend: it has a Tn macro, it isn't the one
