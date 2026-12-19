@@ -574,7 +574,7 @@ export default class CxmShaping extends Mixins(CxmMixin) {
                     transformResponse: (r) => r,
                 })
                 this.$set(this.data, axis, this.parse(String(res.data)))
-            } catch (e) {
+            } catch {
                 this.$set(this.data, axis, null)
                 this.fileError = 'The graph data was not found at config/' + FOLDER + '.'
             }

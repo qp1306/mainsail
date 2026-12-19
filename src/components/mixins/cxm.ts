@@ -48,7 +48,7 @@ export function splitList(value: unknown): string[] {
         try {
             const parsed = JSON.parse(text)
             if (Array.isArray(parsed)) return parsed.map((v) => String(v).trim())
-        } catch (e) {
+        } catch {
             // not JSON after all: fall through to the ';' split
         }
     }
@@ -92,14 +92,17 @@ export default class CxmMixin extends Mixins(BaseMixin) {
         return 'gcode_macro _CXM_STATE' in this.$store.state.printer
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     get cxmState(): Record<string, any> {
         return this.$store.state.printer['gcode_macro _CXM_STATE'] ?? {}
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     get cxmSettings(): Record<string, any> {
         return this.$store.state.printer['gcode_macro _CXM_SETTINGS'] ?? {}
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     get cxmVars(): Record<string, any> {
         return this.$store.state.printer.save_variables?.variables ?? {}
     }

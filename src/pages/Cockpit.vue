@@ -79,7 +79,7 @@ const TAB_KEY = 'cxm.cockpitTab'
 function loadTab(): string {
     try {
         return window.localStorage.getItem(TAB_KEY) ?? 'cockpit'
-    } catch (e) {
+    } catch {
         return 'cockpit'
     }
 }
@@ -144,7 +144,7 @@ export default class PageCockpit extends Mixins(BaseMixin) {
         if (id === 'recovery') return
         try {
             window.localStorage.setItem(TAB_KEY, id)
-        } catch (e) {
+        } catch {
             // private mode: the tab just won't be remembered
         }
     }

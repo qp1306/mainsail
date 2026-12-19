@@ -302,7 +302,7 @@ const WIZARD_KEY = 'cxm.wizard'
 function loadWizard(): string {
     try {
         return window.localStorage.getItem(WIZARD_KEY) ?? 'dock'
-    } catch (e) {
+    } catch {
         return 'dock'
     }
 }
@@ -773,7 +773,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         this.reset()
         try {
             window.localStorage.setItem(WIZARD_KEY, id)
-        } catch (e) {
+        } catch {
             // private mode: just won't be remembered
         }
     }

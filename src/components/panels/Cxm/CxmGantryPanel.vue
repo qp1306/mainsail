@@ -129,6 +129,7 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return this.lim.y1 - this.lim.y0 + this.pad * 2 + 54
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     get settings(): Record<string, any> {
         return this.$store.state.printer.configfile?.settings ?? {}
     }
