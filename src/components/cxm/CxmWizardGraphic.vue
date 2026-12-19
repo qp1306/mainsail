@@ -71,12 +71,32 @@
             <line x1="180" y1="16" x2="180" y2="184" class="w-cross" />
             <circle cx="180" cy="100" r="34" class="w-cross-ring" />
             <circle r="26" :fill="toolColor(scene.tool)" class="w-nozzle">
-                <animate attributeName="cx" values="214;214;180;180" keyTimes="0;0.2;0.7;1" dur="3s" repeatCount="indefinite" />
-                <animate attributeName="cy" values="76;76;100;100" keyTimes="0;0.2;0.7;1" dur="3s" repeatCount="indefinite" />
+                <animate
+                    attributeName="cx"
+                    values="214;214;180;180"
+                    keyTimes="0;0.2;0.7;1"
+                    dur="3s"
+                    repeatCount="indefinite" />
+                <animate
+                    attributeName="cy"
+                    values="76;76;100;100"
+                    keyTimes="0;0.2;0.7;1"
+                    dur="3s"
+                    repeatCount="indefinite" />
             </circle>
             <circle r="7" class="w-nozzle-hole">
-                <animate attributeName="cx" values="214;214;180;180" keyTimes="0;0.2;0.7;1" dur="3s" repeatCount="indefinite" />
-                <animate attributeName="cy" values="76;76;100;100" keyTimes="0;0.2;0.7;1" dur="3s" repeatCount="indefinite" />
+                <animate
+                    attributeName="cx"
+                    values="214;214;180;180"
+                    keyTimes="0;0.2;0.7;1"
+                    dur="3s"
+                    repeatCount="indefinite" />
+                <animate
+                    attributeName="cy"
+                    values="76;76;100;100"
+                    keyTimes="0;0.2;0.7;1"
+                    dur="3s"
+                    repeatCount="indefinite" />
             </circle>
             <text x="20" y="30" class="w-lbl">NOZZLE CAMERA · T{{ scene.tool }}</text>
             <text x="340" y="182" text-anchor="end" class="w-hint">jog until it sits on the cross</text>
@@ -112,7 +132,12 @@
                 points="40,170 80,150 120,110 150,72 175,52 200,66 225,58 250,62 275,59 300,61 330,60"
                 class="w-curve"
                 pathLength="100">
-                <animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;0.8;1" dur="3s" repeatCount="indefinite" />
+                <animate
+                    attributeName="stroke-dashoffset"
+                    values="100;0;0"
+                    keyTimes="0;0.8;1"
+                    dur="3s"
+                    repeatCount="indefinite" />
             </polyline>
         </template>
 

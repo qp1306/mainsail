@@ -15,6 +15,7 @@ from a row of docks at the front. Up to 12 hotends, T0 to T11.
 ---
 
 ## Contents
+
 1. [The idea in one minute](#1-the-idea-in-one-minute)
 2. [What you get](#2-what-you-get)
 3. [What is in this repo](#3-what-is-in-this-repo)
@@ -53,6 +54,7 @@ The web pages and the Klipper macros are a **pair**. The pages show state and se
 ## 2. What you get
 
 ### Cockpit: everything on one page
+
 Each hotend with its filament, temperature, offsets and calibration state, the layer and toolchange counters, the
 print status and a live map of the gantry and docks.
 
@@ -64,17 +66,20 @@ check **ON**. It is what stops a missed pick-up.
 ![Carriage switch and Pick-up check](docs/images/detail-switch-toggle.png)
 
 ### Wizards: set-up with pictures
+
 Dock setup, pick-up test, camera alignment, Z calibration, probe and first layer, PID and input shaping.
 Each step shows what will move before you press anything.
 
 ![Wizard steps](docs/images/detail-wizard-steps.png)
 
 ### Macros: the buttons you use every day
+
 Print, Fix and Other groups. Nothing moves until you press a button, and set-up macros lock while a print runs.
 
 ![Macro groups](docs/images/detail-macro-groups.png)
 
 ### Input shaping in one click
+
 Wizards, Shaping has one button. It shakes the toolhead along X and Y, picks the best shaper for each axis, switches it
 on, and draws the same graph Klipper's own tools make, with the recommendation beside it. You save it with one more click.
 See [docs/INPUT-SHAPING.md](docs/INPUT-SHAPING.md).
@@ -82,6 +87,7 @@ See [docs/INPUT-SHAPING.md](docs/INPUT-SHAPING.md).
 ![Input shaping graph](docs/images/shaping-graph-example.png)
 
 ### Everything else works as normal Mainsail
+
 Control, console, heightmap, machine, G-code files and history are all still there.
 
 <details>
@@ -109,18 +115,18 @@ Control, console, heightmap, machine, G-code files and history are all still the
 
 ## 3. What is in this repo
 
-| Path | What it is |
-|---|---|
-| `src/` | Mainsail plus the CXM pages and panels (`src/pages/Cockpit.vue`, `CxmWizards.vue`, `CxmMacros.vue`, `src/components/cxm/`) |
-| `printer-config/CXM.cfg` | **The Klipper macros** (about 30 `CXM_*` commands). The pages need this. |
-| `printer-config/printer.example.cfg` | The author's `printer.cfg`, for reference: `PRINT_START`, `PRINT_END`, pause and resume |
-| `printer-config/CXM_variables.example.cfg` | An empty saved-data file. CXM fills it in as you set up. |
-| `docs/INSTALL.md` | Step-by-step install |
-| `docs/FIRST-RUN.md` | Dock, test, camera and Z set-up in order |
-| `docs/INPUT-SHAPING.md` | One-click input shaping with graphs |
-| `docs/SLICER.md` | OrcaSlicer start, end and layer-change G-code, plus the printer, acceleration and filament settings that matter |
-| `docs/ADD-REMOVE-TOOLS.md` | How to add, disable and remove a hotend |
-| `README-mainsail.md` | The original Mainsail README |
+| Path                                       | What it is                                                                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/`                                     | Mainsail plus the CXM pages and panels (`src/pages/Cockpit.vue`, `CxmWizards.vue`, `CxmMacros.vue`, `src/components/cxm/`) |
+| `printer-config/CXM.cfg`                   | **The Klipper macros** (about 30 `CXM_*` commands). The pages need this.                                                   |
+| `printer-config/printer.example.cfg`       | The author's `printer.cfg`, for reference: `PRINT_START`, `PRINT_END`, pause and resume                                    |
+| `printer-config/CXM_variables.example.cfg` | An empty saved-data file. CXM fills it in as you set up.                                                                   |
+| `docs/INSTALL.md`                          | Step-by-step install                                                                                                       |
+| `docs/FIRST-RUN.md`                        | Dock, test, camera and Z set-up in order                                                                                   |
+| `docs/INPUT-SHAPING.md`                    | One-click input shaping with graphs                                                                                        |
+| `docs/SLICER.md`                           | OrcaSlicer start, end and layer-change G-code, plus the printer, acceleration and filament settings that matter            |
+| `docs/ADD-REMOVE-TOOLS.md`                 | How to add, disable and remove a hotend                                                                                    |
+| `README-mainsail.md`                       | The original Mainsail README                                                                                               |
 
 ---
 
@@ -175,15 +181,16 @@ Wizards page does the same with pictures. More detail in [docs/FIRST-RUN.md](doc
 
 ![First run in order](docs/images/first-run-flow.svg)
 
-| Step | What you are doing | Why |
-|---|---|---|
-| **1 Dock** | `CXM_DOCK_GOTO TOOL=n`, fit the hotend by hand, jog it into its dock until it latches, `CXM_DOCK_SAVE TOOL=n` | Teaches CXM exactly where each dock is |
-| **2 Test** | `CXM_TEST TOOLS=n CYCLES=5` | Runs pick-up and drop-off cycles. Watch the first ones. Stop with `CXM_TEST_STOP` |
-| **3 Camera** | `AXT0`, centre T0 over the camera, `AXT1`, centre T1 and so on, then `CXM_CAM_VERIFY` | Measures each nozzle's X and Y offset from T0 |
-| **4 Z** | Heat the hotends to 140 C, `CXM_Z_CALIBRATE APPLY=1`, then `CXM_Z_VERIFY` | Measures each nozzle's height against T0 |
-| **5 First layer** | Use the Probe and first layer wizard, then `CXM_SAVE_Z_BIAS` after a good babystep | Sets how much the first layer is squished |
+| Step              | What you are doing                                                                                            | Why                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **1 Dock**        | `CXM_DOCK_GOTO TOOL=n`, fit the hotend by hand, jog it into its dock until it latches, `CXM_DOCK_SAVE TOOL=n` | Teaches CXM exactly where each dock is                                            |
+| **2 Test**        | `CXM_TEST TOOLS=n CYCLES=5`                                                                                   | Runs pick-up and drop-off cycles. Watch the first ones. Stop with `CXM_TEST_STOP` |
+| **3 Camera**      | `AXT0`, centre T0 over the camera, `AXT1`, centre T1 and so on, then `CXM_CAM_VERIFY`                         | Measures each nozzle's X and Y offset from T0                                     |
+| **4 Z**           | Heat the hotends to 140 C, `CXM_Z_CALIBRATE APPLY=1`, then `CXM_Z_VERIFY`                                     | Measures each nozzle's height against T0                                          |
+| **5 First layer** | Use the Probe and first layer wizard, then `CXM_SAVE_Z_BIAS` after a good babystep                            | Sets how much the first layer is squished                                         |
 
 ### How first-layer height is made
+
 T0 is the reference. At the start of every print CXM touches the bed with T0 and works out a **global Z**. Every
 other hotend adds its own saved Z offset on top.
 
@@ -201,6 +208,7 @@ the hotends the print uses, and pick up the first one. `PRINT_END` heats off and
 the bed centre.
 
 ### What happens in one tool change
+
 ![Tool change](docs/images/tool-change.svg)
 
 Two safety rules apply throughout:
@@ -230,20 +238,20 @@ hotend and what to do next.
 
 ## 9. Everyday commands
 
-| Command | What it does |
-|---|---|
-| `CXM_HELP` | Lists the main commands |
-| `CXM_STATUS` | Shows the carriage, every hotend's set-up and the next step |
-| `T0` ... `T11` | Change to that hotend (the slicer sends these) |
-| `CXM_UNLOAD` | Put the current hotend back in its dock, carriage empty |
-| `CXM_TEST TOOLS=n CYCLES=5` | Run pick-up and drop-off test cycles. `CXM_TEST_STOP` stops it |
-| `CXM_TOOL_ENABLE TOOL=n ENABLE=1` or `0` | Turn a hotend on or off for use |
-| `CXM_SET_TOOL TOOL=n` or `-1` | Tell CXM what is on the carriage after fixing it by hand |
-| `CXM_RESUME` | Continue a print that CXM paused |
-| `CXM_Z_PLUS_025` and friends | Nudge first-layer height for the hotend printing now |
-| `CXM_SAVE_Z_BIAS` | Keep a good babystep for future prints |
-| `CXM_SENSOR CHANGES=0` or `1` | Pick-up check off or on (leave it on) |
-| `CXM_SETTINGS` | Show the tunable settings. Change them in `CXM.cfg`, then restart |
+| Command                                  | What it does                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `CXM_HELP`                               | Lists the main commands                                           |
+| `CXM_STATUS`                             | Shows the carriage, every hotend's set-up and the next step       |
+| `T0` ... `T11`                           | Change to that hotend (the slicer sends these)                    |
+| `CXM_UNLOAD`                             | Put the current hotend back in its dock, carriage empty           |
+| `CXM_TEST TOOLS=n CYCLES=5`              | Run pick-up and drop-off test cycles. `CXM_TEST_STOP` stops it    |
+| `CXM_TOOL_ENABLE TOOL=n ENABLE=1` or `0` | Turn a hotend on or off for use                                   |
+| `CXM_SET_TOOL TOOL=n` or `-1`            | Tell CXM what is on the carriage after fixing it by hand          |
+| `CXM_RESUME`                             | Continue a print that CXM paused                                  |
+| `CXM_Z_PLUS_025` and friends             | Nudge first-layer height for the hotend printing now              |
+| `CXM_SAVE_Z_BIAS`                        | Keep a good babystep for future prints                            |
+| `CXM_SENSOR CHANGES=0` or `1`            | Pick-up check off or on (leave it on)                             |
+| `CXM_SETTINGS`                           | Show the tunable settings. Change them in `CXM.cfg`, then restart |
 
 ---
 

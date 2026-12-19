@@ -4,8 +4,8 @@
         <div class="cxm-fil-text">
             <div class="cxm-fil-title">FILAMENT CHANGE MODE</div>
             <div class="cxm-fil-sub">
-                The carriage sensor is ignored: hotends without filament can be picked up and tool changes are
-                not checked. Watch every change. Printing is blocked until you finish.
+                The carriage sensor is ignored: hotends without filament can be picked up and tool changes are not
+                checked. Watch every change. Printing is blocked until you finish.
             </div>
         </div>
         <button type="button" class="cxm-fil-btn cxm-fil-btn-main" @click="finish">{{ finishLabel }}</button>

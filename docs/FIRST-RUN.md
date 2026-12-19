@@ -21,9 +21,11 @@ The Wizards page walks through the first four steps with pictures:
 ![Z model](images/z-model.svg)
 
 ## If a change fails
+
 Read the red CXM message in the console. Fix the carriage by hand, then `CXM_SET_TOOL TOOL=n` (or `-1` if empty).
 During a print, continue with `CXM_RESUME`.
 
 ## The pick-up check
+
 The carriage switch confirms that a hotend is really on the carriage. Leave `CXM_SENSOR CHANGES=1` on.
 Turning it off means a missed pick-up can go on to a Touch with an empty carriage.

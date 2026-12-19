@@ -7,7 +7,10 @@
                     v-for="item in tabs"
                     :key="item.id"
                     type="button"
-                    :class="['cxm-tab', { 'cxm-tab-on': shownTab === item.id, 'cxm-tab-alert': item.id === 'recovery' }]"
+                    :class="[
+                        'cxm-tab',
+                        { 'cxm-tab-on': shownTab === item.id, 'cxm-tab-alert': item.id === 'recovery' },
+                    ]"
                     @click="selectTab(item.id)">
                     {{ item.title }}
                 </button>

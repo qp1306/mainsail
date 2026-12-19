@@ -12,6 +12,7 @@ Do all of this with the printer idle and the carriage empty. Restarting Klipper 
 ## Add a tool
 
 ### 1. Wire it and add it to Klipper
+
 - Heater and thermistor: each hotend needs its own heater output and thermistor input. On the owner's board
   T0 to T4 are on the mainboard; T5 and up need an expansion board.
 - In `CXM.cfg`, find the `[extruderN]` block for your number. For T5 and up it is commented out. Remove the
@@ -23,21 +24,27 @@ Do all of this with the printer idle and the carriage empty. Restarting Klipper 
 - Restart Klipper.
 
 ### 2. Tune the heater
+
 ```
 PID_CALIBRATE HEATER=extruderN TARGET=220
 SAVE_CONFIG
 ```
+
 For T0 the heater is `extruder`. For T1 and up it is `extruder1`, `extruder2` and so on. The placeholder PID values in
 the file are only there so it loads; always run `PID_CALIBRATE`.
 
 ### 3. Teach CXM where it lives
+
 On the Wizards page, or in the console, with the carriage empty:
+
 ```
 CXM_DOCK_GOTO TOOL=n        # carriage waits at the loading spot
                             # fit the hotend by hand, jog it into its dock until it latches
 CXM_DOCK_SAVE TOOL=n
 ```
+
 ### 4. Test, align and set Z
+
 ```
 CXM_TEST TOOLS=n CYCLES=5   # watch the first cycles, stop any time with CXM_TEST_STOP
 AXT0 ... AXTn               # camera XY: centre each hotend over the camera (see FIRST-RUN.md)
@@ -45,26 +52,32 @@ CXM_CAM_VERIFY
 CXM_Z_CALIBRATE APPLY=1     # hotends at 140 C
 CXM_Z_VERIFY
 ```
+
 Only the new tool needs a dock and test. The camera and Z steps re-measure it against T0, so run them for the
 new tool as well.
 
 ### 5. Turn it on
+
 ```
 CXM_TOOL_ENABLE TOOL=n ENABLE=1
 ```
+
 CXM refuses this if the tool has no saved dock yet. The Cockpit then shows the tool as ready.
 
 ## Remove a tool, or take it out of use
 
 ### Just stop using it (reversible)
+
 ```
 CXM_UNLOAD                          # if it is on the carriage, park it first
 CXM_TOOL_ENABLE TOOL=n ENABLE=0
 ```
+
 CXM will not pick it up and will refuse a print that asks for it. Its dock and offsets stay saved, so
 `ENABLE=1` brings it back later without redoing the set-up. This is how the owner's T5 is shown as **disabled**.
 
 ### Take it out for good
+
 1. Disable it as above (park it first).
 2. In `CXM.cfg`, put a `#` in front of the `[extruderN]` block and remove its name from the `heater:` lines of
    the heatsink fan sections. Comment out its dock fan if it has one.
@@ -75,6 +88,7 @@ gone, stop Klipper, edit that file, and start it again. Do not edit it while Kli
 rewrites it.
 
 ## Things to check afterwards
+
 - `CXM_STATUS` shows the carriage and the next step.
 - The slicer should only ask for tools that are enabled. `PRINT_START` reads the `T0_TEMP` ... `T11_TEMP` values the
   slicer sends (see [SLICER.md](SLICER.md)) and stops before printing if one of those hotends is not usable.

@@ -11,7 +11,9 @@
             <v-alert v-if="alertText" dense text type="error" class="ma-3 mb-0">{{ alertText }}</v-alert>
             <div class="d-flex flex-wrap align-center px-4 pt-4">
                 <div class="cxm-mounted mr-6 mb-3" :style="mountedStyle">
-                    <span v-if="mountedTool" class="cxm-ball" :style="ballStyle(mountedTool.color)">T{{ mountedTool.n }}</span>
+                    <span v-if="mountedTool" class="cxm-ball" :style="ballStyle(mountedTool.color)">
+                        T{{ mountedTool.n }}
+                    </span>
                     <span class="cxm-mounted-text">{{ mountedText }}</span>
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
@@ -20,7 +22,9 @@
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TOOL OFFSET</small>
-                    <span>{{ mountedTool ? 'X' + fmt(mountedTool.offX, 2) + ' Y' + fmt(mountedTool.offY, 2) : '–' }}</span>
+                    <span>
+                        {{ mountedTool ? 'X' + fmt(mountedTool.offX, 2) + ' Y' + fmt(mountedTool.offY, 2) : '–' }}
+                    </span>
                 </div>
                 <div class="cxm-kv mr-6 mb-3">
                     <small>TRIM</small>
@@ -49,7 +53,11 @@
                     <tr
                         v-for="tool in cxmTools"
                         :key="tool.n"
-                        :class="{ 'cxm-active': tool.n === cxmTool, 'cxm-off': !tool.enabled, 'cxm-pick': canPick(tool) }"
+                        :class="{
+                            'cxm-active': tool.n === cxmTool,
+                            'cxm-off': !tool.enabled,
+                            'cxm-pick': canPick(tool),
+                        }"
                         :title="canPick(tool) ? 'Click to change to T' + tool.n : ''"
                         @click="pick(tool)">
                         <td>
@@ -143,8 +151,7 @@ export default class CxmToolsPanel extends Mixins(CxmMixin) {
 
     get alertText(): string {
         const state = this.cxmState
-        if (parseInt(state.pending ?? 0) === 1)
-            return 'Print paused by CXM: follow the steps on the Recovery tab.'
+        if (parseInt(state.pending ?? 0) === 1) return 'Print paused by CXM: follow the steps on the Recovery tab.'
         // a tool change in progress passes through "unknown" on purpose: don't flash an error.
         // Only while Klipper is still executing commands: if a change fails, Klipper stops,
         // and the warning shows even if CXM's busy flag was never cleared.

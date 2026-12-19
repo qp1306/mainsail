@@ -4,7 +4,9 @@
             <div class="cxm-rec-head">
                 <v-icon class="mr-2">{{ mdiAlertOutline }}</v-icon>
                 <div class="flex-grow-1">
-                    <div class="cxm-rec-title">{{ snapshot.pending ? 'Print paused by CXM' : 'Carriage needs checking' }}</div>
+                    <div class="cxm-rec-title">
+                        {{ snapshot.pending ? 'Print paused by CXM' : 'Carriage needs checking' }}
+                    </div>
                     <div class="cxm-rec-sub">{{ headline }}</div>
                 </div>
                 <button
@@ -41,7 +43,9 @@
                     <!-- 1 what happened -->
                     <template v-if="shown === 'what'">
                         <div class="cxm-rec-h">What happened</div>
-                        <div class="cxm-rec-error">{{ message || 'CXM did not say why. The console has the details.' }}</div>
+                        <div class="cxm-rec-error">
+                            {{ message || 'CXM did not say why. The console has the details.' }}
+                        </div>
                         <p v-if="snapshot.pending" class="cxm-rec-p">
                             Hotends are down to {{ waitTemp }} °C. The bed and the motors stay on.
                         </p>
@@ -65,8 +69,12 @@
                     <template v-else-if="shown === 'carriage'">
                         <div class="cxm-rec-h">What's on the carriage now?</div>
                         <p class="cxm-rec-p">
-                            Sensor says: <strong>{{ sensorText }}</strong>
-                            <span v-if="carriageOk"> · CXM has it as <strong>{{ cxmCarriageText }}</strong></span>
+                            Sensor says:
+                            <strong>{{ sensorText }}</strong>
+                            <span v-if="carriageOk">
+                                · CXM has it as
+                                <strong>{{ cxmCarriageText }}</strong>
+                            </span>
                         </p>
                         <div class="cxm-rec-choices">
                             <button
@@ -76,7 +84,10 @@
                                 :class="['cxm-chip', { 'cxm-chip-on': carriageOk && choice.tool === cxmTool }]"
                                 :disabled="!choice.ok || running !== null"
                                 @click="setTool(choice.tool)">
-                                <span v-if="choice.tool >= 0" class="cxm-chip-dot" :style="{ background: colorOf(choice.tool) }" />
+                                <span
+                                    v-if="choice.tool >= 0"
+                                    class="cxm-chip-dot"
+                                    :style="{ background: colorOf(choice.tool) }" />
                                 {{ choice.label }}
                             </button>
                         </div>
@@ -87,9 +98,9 @@
                     <template v-else-if="shown === 'rehome'">
                         <div class="cxm-rec-h">Re-home X and Y</div>
                         <p class="cxm-rec-p">
-                            Required after every fault: a knock can lose steps without you seeing it. Keep hands
-                            clear. The toolhead lifts a little, homes Y then X at the back right, then goes back to
-                            where it was. Z is not re-homed, so the print height stays right.
+                            Required after every fault: a knock can lose steps without you seeing it. Keep hands clear.
+                            The toolhead lifts a little, homes Y then X at the back right, then goes back to where it
+                            was. Z is not re-homed, so the print height stays right.
                         </p>
                         <div class="cxm-preview mb-3">
                             <small>WILL SEND</small>
@@ -279,11 +290,7 @@ export default class CxmRecovery extends Mixins(CxmMixin) {
     get rehome(): string {
         const toolhead = this.$store.state.printer.toolhead ?? {}
 
-        return rehomeGcode(
-            toolhead.position?.[2] ?? 0,
-            toolhead.axis_maximum?.[2] ?? 0,
-            toolhead.homed_axes ?? ''
-        )
+        return rehomeGcode(toolhead.position?.[2] ?? 0, toolhead.axis_maximum?.[2] ?? 0, toolhead.homed_axes ?? '')
     }
 
     get park(): string {
@@ -302,7 +309,10 @@ export default class CxmRecovery extends Mixins(CxmMixin) {
         const back = 'lifts and goes to the back centre, ready for the next print (it homes at the start).'
         if (this.cxmTool >= 0)
             return (
-                'Keep hands clear. Re-homes X/Y, puts T' + this.cxmTool + ' in its dock (that needs the re-home), then ' + back
+                'Keep hands clear. Re-homes X/Y, puts T' +
+                this.cxmTool +
+                ' in its dock (that needs the re-home), then ' +
+                back
             )
 
         return 'Keep hands clear. The empty carriage ' + back
