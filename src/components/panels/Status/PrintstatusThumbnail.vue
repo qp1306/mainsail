@@ -86,6 +86,7 @@
 import Component from 'vue-class-component'
 import { Mixins, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
+import { splitList } from '@/components/mixins/cxm'
 import { defaultBigThumbnailBackground, thumbnailBigMin, thumbnailSmallMax, thumbnailSmallMin } from '@/store/variables'
 import { mdiFileOutline, mdiFile } from '@mdi/js'
 import { Debounce } from 'vue-debounce-decorator'
@@ -115,11 +116,7 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
 
     // CXM: filament type(s) from the slicer metadata, e.g. "ABS" or "PLA / PETG"
     get filamentInfo(): string {
-        const raw = String(this.current_file.filament_type ?? '')
-        const types = raw
-            .split(';')
-            .map((type: string) => type.trim())
-            .filter((type: string) => type !== '')
+        const types = splitList(this.current_file.filament_type).filter((type: string) => type !== '')
 
         return Array.from(new Set(types)).join(' / ')
     }
