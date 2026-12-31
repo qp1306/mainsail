@@ -164,7 +164,39 @@
                             title="Nozzle camera"
                             card-class="cxm-wiz-cam"
                             :collapsible="false">
-                            <webcam-wrapper v-if="nozzleCam" :webcam="nozzleCam" page="cxm-wizards" />
+                            <template v-if="nozzleCam">
+                                <div class="cxm-cam-view">
+                                    <div :style="{ transform: `scale(${camZoom})` }">
+                                        <webcam-wrapper :webcam="nozzleCamView" page="cxm-wizards" />
+                                    </div>
+                                </div>
+                                <div class="cxm-wiz-opts cxm-cam-bar">
+                                    <span class="cxm-wiz-opt-lbl">Zoom {{ camZoom.toFixed(1) }}×</span>
+                                    <v-slider
+                                        v-model="camZoom"
+                                        min="1"
+                                        max="6"
+                                        step="0.1"
+                                        color="#ff8a1f"
+                                        hide-details />
+                                    <span class="cxm-wiz-opt-lbl">Circle</span>
+                                    <button type="button" class="cxm-chip" @click="resizeCircle(-0.01)">−</button>
+                                    <button type="button" class="cxm-chip" @click="resizeCircle(0.01)">+</button>
+                                    <span class="cxm-wiz-opt-lbl">Flip</span>
+                                    <button
+                                        type="button"
+                                        :class="['cxm-chip', { 'cxm-chip-on': camFlipH }]"
+                                        @click="camFlipH = !camFlipH">
+                                        H
+                                    </button>
+                                    <button
+                                        type="button"
+                                        :class="['cxm-chip', { 'cxm-chip-on': camFlipV }]"
+                                        @click="camFlipV = !camFlipV">
+                                        V
+                                    </button>
+                                </div>
+                            </template>
                             <v-card-text v-else class="text--disabled">No camera set up yet.</v-card-text>
                         </panel>
                         <miniconsole-panel v-else-if="part === 'console'" :key="part" />
@@ -341,6 +373,10 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
 
     wizard = loadWizard()
     step = 0
+    camZoom = 1
+    camCircle = 0.22
+    camFlipH = false
+    camFlipV = false
     finished = false
     tool = 0
     cycles = '5'
@@ -416,6 +452,28 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
 
     get nozzleCam(): GuiWebcamStateWebcam | null {
         return this.webcams.find((cam) => /nozzle/i.test(cam.name ?? '')) ?? this.webcams[0] ?? null
+    }
+
+    // the nozzle camera with this page's crosshair circle and flips on top of its own settings
+    get nozzleCamView(): GuiWebcamStateWebcam | null {
+        const cam = this.nozzleCam
+        if (!cam) return null
+
+        return {
+            ...cam,
+            flip_horizontal: cam.flip_horizontal !== this.camFlipH,
+            flip_vertical: cam.flip_vertical !== this.camFlipV,
+            extra_data: {
+                ...cam.extra_data,
+                nozzleCrosshair: true,
+                nozzleCrosshairColor: '#7dff5a',
+                nozzleCrosshairSize: this.camCircle,
+            },
+        }
+    }
+
+    resizeCircle(delta: number): void {
+        this.camCircle = Math.min(0.9, Math.max(0.02, this.camCircle + delta))
     }
 
     // heaters that are wired: the bed and every extruder that reports a temperature
@@ -1037,6 +1095,14 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     text-transform: uppercase;
     color: #8a94a8;
     margin-right: 4px;
+}
+
+.cxm-cam-view {
+    overflow: hidden;
+}
+
+.cxm-cam-bar .v-input {
+    flex: 1 1 120px;
 }
 
 .cxm-wiz-field {
