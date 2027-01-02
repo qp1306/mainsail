@@ -450,7 +450,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                     {
                         title: 'Go to the loading spot',
                         command: `CXM_DOCK_GOTO TOOL=${n}`,
-                        caption: `The empty carriage moves to the middle of X at Y150, so you can fit T${n} on it by hand.`,
+                        caption: `The empty carriage lifts and moves to the loading spot in the middle of X, so you can fit T${n} on it by hand.`,
                         scene: { kind: 'dock', tool: n },
                         panels: ['toolhead'],
                     },
