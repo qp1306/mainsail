@@ -16,7 +16,9 @@
                 <!-- bed mesh area and QGL probe points, from [bed_mesh] / [quad_gantry_level] -->
                 <template v-if="mesh">
                     <rect :x="mesh.x" :y="mesh.y" :width="mesh.w" :height="mesh.h" rx="4" class="cxm-mesh" />
-                    <text :x="mesh.x + 6" :y="mesh.y + 14" class="cxm-mesh-lbl">{{ mesh.label }}</text>
+                    <text :x="mesh.x + mesh.w / 2" :y="mesh.y + 14" text-anchor="middle" class="cxm-mesh-lbl">
+                        {{ mesh.label }}
+                    </text>
                 </template>
                 <g
                     v-for="(point, index) in qglPoints"
@@ -183,7 +185,7 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return points
     }
 
-    // beside the front-left probe point: the bed mesh label is at the back left
+    // beside the front-left probe point, clear of the bed mesh outline and label
     get qglLabel(): { x: number; y: number } {
         const frontLeft = [...this.qglPoints].sort((a, b) => b.y - a.y || a.x - b.x)[0]
 
