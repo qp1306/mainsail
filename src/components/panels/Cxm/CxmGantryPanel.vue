@@ -9,8 +9,8 @@
         <div v-else class="pa-3">
             <svg :viewBox="'0 0 ' + width + ' ' + height" class="cxm-map" font-family="inherit">
                 <!-- printer travel area, seen from above: back at the top, door at the bottom -->
-                <rect :x="pad" :y="pad" :width="lim.x1 - lim.x0" :height="lim.y1 - lim.y0" rx="8" class="cxm-area" />
-                <text :x="pad + 8" :y="pad + 16" class="cxm-lbl">BACK OF PRINTER</text>
+                <rect :x="pad" :y="padTop" :width="lim.x1 - lim.x0" :height="lim.y1 - lim.y0" rx="8" class="cxm-area" />
+                <text :x="pad + 8" :y="padTop - 9" class="cxm-lbl">BACK OF PRINTER</text>
                 <text :x="pad + 8" :y="height - 6" class="cxm-lbl">FRONT · DOOR</text>
 
                 <!-- bed mesh area and QGL probe points, from [bed_mesh] / [quad_gantry_level] -->
@@ -97,6 +97,7 @@ import { mdiFloorPlan } from '@mdi/js'
 export default class CxmGantryPanel extends Mixins(CxmMixin) {
     mdiFloorPlan = mdiFloorPlan
     pad = 10
+    padTop = 24 // room for the BACK OF PRINTER label above the travel area
 
     // the travel area, widened on the narrower side so the bed mesh sits with the
     // same gap left and right (the extra strip is past the end of travel: nothing is drawn there)
@@ -123,7 +124,7 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
 
     // extra room at the bottom for the dock labels and the FRONT label under them
     get height(): number {
-        return this.lim.y1 - this.lim.y0 + this.pad * 2 + 54
+        return this.lim.y1 - this.lim.y0 + this.padTop + this.pad + 54
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -165,12 +166,17 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, label }
     }
 
+    // where the bed is measured: [quad_gantry_level] points are nozzle positions, so the
+    // probe offset is added to put them in the same frame as the mesh (probe positions)
     get qglPoints(): { x: number; y: number }[] {
         const values = this.numbers(this.settings.quad_gantry_level?.points)
+        const probe = this.settings.cartographer
+        const offsetX = Number(probe?.x_offset ?? 0)
+        const offsetY = Number(probe?.y_offset ?? 0)
         const points: { x: number; y: number }[] = []
         for (let i = 0; i + 1 < values.length; i += 2) {
             if (isNaN(values[i]) || isNaN(values[i + 1])) continue
-            const [x, y] = this.toSvg(values[i], values[i + 1])
+            const [x, y] = this.toSvg(values[i] + offsetX, values[i + 1] + offsetY)
             points.push({ x, y })
         }
 
@@ -181,11 +187,11 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
     get qglLabel(): { x: number; y: number } {
         const topLeft = [...this.qglPoints].sort((a, b) => a.y - b.y || a.x - b.x)[0]
 
-        return { x: topLeft.x + 12, y: topLeft.y - 8 }
+        return { x: topLeft.x + 12, y: topLeft.y + 3 }
     }
 
     toSvg(x: number, y: number): [number, number] {
-        return [x - this.lim.x0 + this.pad, this.lim.y1 - y + this.pad]
+        return [x - this.lim.x0 + this.pad, this.lim.y1 - y + this.padTop]
     }
 
     get pos(): number[] {
