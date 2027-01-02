@@ -98,28 +98,10 @@
                         class="cxm-wiz-field ml-2" />
                 </div>
 
-                <div v-if="wizard === 'carto'" class="cxm-wiz-opts">
-                    <span class="cxm-wiz-opt-lbl">What changed</span>
-                    <button
-                        type="button"
-                        :class="['cxm-chip', { 'cxm-chip-on': cartoFull }]"
-                        @click="setCartoFull(true)">
-                        Cartographer or its mount
-                    </button>
-                    <button
-                        type="button"
-                        :class="['cxm-chip', { 'cxm-chip-on': !cartoFull }]"
-                        @click="setCartoFull(false)">
-                        Hotend / mount / first layer
-                    </button>
+                <div v-if="wizard === 'carto' || wizard === 'cartographer'" class="cxm-wiz-opts">
+                    <v-text-field v-model="cartoBed" label="Bed °C" outlined dense hide-details class="cxm-wiz-field" />
                     <v-text-field
-                        v-model="cartoBed"
-                        label="Bed °C"
-                        outlined
-                        dense
-                        hide-details
-                        class="cxm-wiz-field ml-2" />
-                    <v-text-field
+                        v-if="wizard === 'carto'"
                         v-model="cartoTemp"
                         label="T0 print °C"
                         outlined
@@ -251,6 +233,7 @@ import {
     mdiAxisArrow,
     mdiCameraOutline,
     mdiFire,
+    mdiLayersOutline,
     mdiRadar,
     mdiRepeat,
     mdiSineWave,
@@ -313,10 +296,19 @@ const WIZARDS: Wizard[] = [
         order: '4',
     },
     {
+        id: 'cartographer',
+        title: 'Cartographer',
+        subtitle:
+            'After a change to the Cartographer, its mount or its software: scan calibration, then touch calibration',
+        icon: mdiRadar,
+        order: '',
+        next: 'carto',
+    },
+    {
         id: 'carto',
         title: 'Probe & first layer',
-        subtitle: 'After any change to the Cartographer, a mount or Touch: probe, first-layer height, hotend Z',
-        icon: mdiRadar,
+        subtitle: 'After a Cartographer calibration or a change to a hotend or mount: first-layer height, hotend Z',
+        icon: mdiLayersOutline,
         order: '',
     },
     { id: 'pid', title: 'PID', subtitle: 'Tune a heater so it holds temperature', icon: mdiFire, order: '' },
@@ -348,7 +340,6 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     testPicked: number[] | null = null // null: every enabled hotend
     pidHeater = 'extruder'
     pidTarget = '220'
-    cartoFull = false
     cartoBed = '70'
     cartoTemp = '220'
     picks: Record<string, number | null> = { coarse: null, fine: null }
@@ -430,6 +421,10 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         return 'resonance_tester' in (this.$store.state.printer.configfile?.settings ?? {})
     }
 
+    get savePending(): boolean {
+        return this.$store.state.printer.configfile?.save_config_pending ?? false
+    }
+
     get homedAll(): boolean {
         return (this.$store.state.printer.toolhead?.homed_axes ?? '').includes('xyz')
     }
@@ -438,6 +433,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         if (!this.cxmInstalled && ['dock', 'test', 'camera', 'z'].includes(this.wizard)) return 'CXM macros not found.'
         if (this.wizard === 'carto' && !this.macroExists('CXM_Z_BIAS_TEST'))
             return 'Needs CXM.cfg v1.22 or newer (CXM_Z_BIAS_TEST is missing). Upload it and restart Klipper.'
+        if (this.wizard === 'cartographer' && !this.macroExists('CXM_CARTO_HEAT'))
+            return 'Needs CXM.cfg v1.22 or newer (CXM_CARTO_HEAT is missing). Upload it and restart Klipper.'
         if (this.wizard === 'pid' && this.wiredHeaters.length === 0) return 'No wired heaters found.'
         if (this.wizard === 'shaping' && !this.hasShaper)
             return 'No [resonance_tester] in your config, so there is no accelerometer to measure with.'
@@ -551,6 +548,8 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
                         warning: 'T0 gets hot.',
                     },
                 ]
+            case 'cartographer':
+                return this.cartographerSteps
             case 'carto':
                 return this.cartoSteps
             case 'pid': {
@@ -639,27 +638,117 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
         this.$set(this.picks, key, k)
     }
 
-    setCartoFull(on: boolean) {
-        this.cartoFull = on
-        this.reset()
-    }
-
-    // Probe & first layer: Cartographer recalibration (only when the probe or its mount changed),
-    // then the T0 first-layer squares that set z_bias, then every hotend's Z against T0.
-    get cartoSteps(): Step[] {
+    // Cartographer: the official scan and touch calibration guides, with T0 on the carriage.
+    // Save stays locked until there is a new model to save (ACCEPT pressed, threshold found).
+    get cartographerSteps(): Step[] {
         const bed = parseInt(this.cartoBed) || 0
-        const temp = parseInt(this.cartoTemp) || 0
-        const tempsOk = bed > 0 && bed <= 110 && temp >= 180 && temp <= 260
-        const tempsMsg = 'Enter a bed temperature (1-110 °C) and T0 print temperature (180-260 °C).'
-        const steps: Step[] = []
+        const bedOk = bed > 0 && bed <= 110
+        const bedMsg = 'Enter a bed temperature (1-110 °C).'
         const restart = (title: string, then: string, caption: string) => ({
             title,
             command: `CXM_SET_TOOL TOOL=0\nG28\n${then}`,
             caption,
             scene: { kind: 'heat', tool: 0, note: 'T0 on · home' } as WizardScene,
             panels: ['console'],
+            ready: bedOk,
+            notReady: bedMsg,
             warning: 'Only if T0 is really on the carriage.',
         })
+
+        return [
+            {
+                title: 'Fit T0, check the probe',
+                command: '',
+                caption:
+                    'Fit T0 on the carriage by hand, fully latched. Clean its nozzle and the bed. Check that the Cartographer sits 2.6 to 3 mm above the nozzle tip and that it, its mount and the gantry have no loose bolts or play.',
+                scene: { kind: 'jog', tool: 0 },
+                panels: [],
+            },
+            {
+                title: 'Home X and Y',
+                command: 'CXM_SET_TOOL TOOL=0\nG28 X Y',
+                caption:
+                    'CXM is told T0 is on, then X and Y home. Z is not homed yet: the old probe model may be wrong.',
+                scene: { kind: 'jog', tool: 0 },
+                panels: ['console'],
+                warning: 'T0 must really be on the carriage.',
+            },
+            {
+                title: 'Heat for calibration',
+                command: `CXM_CARTO_HEAT BED=${bed}`,
+                caption: `The bed heats to ${bed} °C and T0 to the Touch temperature (140 °C). Offsets and mesh are cleared.`,
+                scene: { kind: 'heat', tool: 0, note: `bed ${bed} · T0 140` },
+                panels: ['console'],
+                ready: bedOk,
+                notReady: bedMsg,
+                warning: 'Bed and T0 get hot.',
+            },
+            {
+                title: 'Scan calibrate (paper test)',
+                command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=manual',
+                caption:
+                    'A Z pop-up opens. Lower the nozzle in small steps until it is about 0.1 mm above the bed (paper just drags), then press ACCEPT. The nozzle lifts and comes down slowly while the probe records: do not touch the printer.',
+                scene: { kind: 'touch', tool: 0, note: 'paper test' },
+                panels: ['console', 'toolhead'],
+            },
+            {
+                title: 'Save (Klipper restarts)',
+                command: 'SAVE_CONFIG',
+                caption:
+                    'The new scan model is written to printer.cfg and Klipper restarts. Heaters go off; T0 stays on the carriage.',
+                scene: { kind: 'config', tool: 0 },
+                panels: ['console'],
+                ready: this.savePending,
+                notReady: 'Nothing to save yet: lower the nozzle to about 0.1 mm (paper just drags) and press ACCEPT.',
+            },
+            restart(
+                'T0 is on, home, reheat, level',
+                `CXM_CARTO_HEAT BED=${bed}\nQUAD_GANTRY_LEVEL\nG28 Z`,
+                'After the restart CXM does not know T0 is on: this tells it, homes with the new model, heats again and levels the gantry, so the nozzle meets the bed square.'
+            ),
+            {
+                title: 'Touch calibrate',
+                command: 'CARTOGRAPHER_TOUCH_CALIBRATE',
+                caption:
+                    'T0 taps the bed many times to find the Touch threshold. If it stops in the air, run it in the console with START= above the threshold where it stopped. If it finds no threshold, use a higher MAX= (normally 5000).',
+                scene: { kind: 'touch', tool: 0, note: 'many touches · 140 °C' },
+                panels: ['console'],
+                warning: 'T0 is hot. Keep a finger on the emergency stop.',
+            },
+            {
+                title: 'Scan model from Touch',
+                command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=touch',
+                caption: 'T0 touches the bed, then the scan model is rebuilt from that exact contact point.',
+                scene: { kind: 'touch', tool: 0, note: 'touch, then scan' },
+                panels: ['console'],
+                ready: this.savePending,
+                notReady: 'Touch calibrate has not found a threshold yet.',
+                warning: 'T0 is hot.',
+            },
+            {
+                title: 'Save (Klipper restarts)',
+                command: 'SAVE_CONFIG',
+                caption: 'The Touch threshold and scan model are written to printer.cfg and Klipper restarts.',
+                scene: { kind: 'config', tool: 0 },
+                panels: ['console'],
+                ready: this.savePending,
+                notReady: 'Nothing to save yet: run the two steps before this one.',
+            },
+            restart(
+                'T0 is on, home, park T0',
+                'CXM_UNLOAD',
+                'Tells CXM that T0 is on, homes, then parks T0 so the carriage is empty. Now run Probe & first layer: the saved first-layer height and hotend Z belong to the old calibration.'
+            ),
+        ]
+    }
+
+    // Probe & first layer: the T0 first-layer squares that set z_bias, then every hotend's Z against T0.
+    get cartoSteps(): Step[] {
+        const bed = parseInt(this.cartoBed) || 0
+        const temp = parseInt(this.cartoTemp) || 0
+        const tempsOk = bed > 0 && bed <= 110 && temp >= 180 && temp <= 260
+        const tempsMsg = 'Enter a bed temperature (1-110 °C) and T0 print temperature (180-260 °C).'
+        const steps: Step[] = []
         const bias = (key: string, step: number, label: string): Step[] => [
             {
                 title: `First-layer squares (${label})`,
@@ -687,89 +776,15 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
             },
         ]
 
-        if (this.cartoFull) {
-            steps.push(
-                {
-                    title: 'Fit T0 by hand, home X and Y',
-                    command: 'CXM_SET_TOOL TOOL=0\nG28 X Y',
-                    caption:
-                        'The old probe model is wrong after a probe change, so Z is not homed yet. Fit T0 on the carriage by hand (fully latched), clean its nozzle, then run this: CXM is told T0 is on and X and Y home.',
-                    scene: { kind: 'jog', tool: 0 },
-                    panels: ['console'],
-                    warning: 'T0 must really be on the carriage.',
-                },
-                {
-                    title: 'Heat for calibration',
-                    command: `CXM_CARTO_HEAT BED=${bed}`,
-                    caption: `The bed heats to ${bed} °C and T0 to the Touch temperature (140 °C). Offsets and mesh are cleared.`,
-                    scene: { kind: 'heat', tool: 0, note: `bed ${bed} · T0 140` },
-                    panels: ['console'],
-                    ready: bed > 0 && bed <= 110,
-                    notReady: 'Enter a bed temperature.',
-                    warning: 'Bed and T0 get hot.',
-                },
-                {
-                    title: 'Paper test',
-                    command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=manual',
-                    caption:
-                        'A Z pop-up opens. Lower the nozzle onto a sheet of paper in small steps until the paper just drags, then press ACCEPT. Cartographer builds a new scan model from it.',
-                    scene: { kind: 'touch', tool: 0, note: 'paper test' },
-                    panels: ['console', 'toolhead'],
-                },
-                {
-                    title: 'Save (Klipper restarts)',
-                    command: 'SAVE_CONFIG',
-                    caption:
-                        'The new scan model is written to printer.cfg and Klipper restarts. Heaters go off; T0 stays on the carriage.',
-                    scene: { kind: 'config', tool: 0 },
-                    panels: ['console'],
-                },
-                restart(
-                    'T0 is on, home, reheat',
-                    `CXM_CARTO_HEAT BED=${bed}`,
-                    'After the restart CXM does not know T0 is on: this tells it, homes everything with the new model and heats again.'
-                ),
-                {
-                    title: 'Touch calibrate',
-                    command: 'CARTOGRAPHER_TOUCH_CALIBRATE',
-                    caption:
-                        'T0 taps the bed many times so Cartographer can set the Touch trigger threshold for this probe and mount.',
-                    scene: { kind: 'touch', tool: 0, note: 'many touches · 140 °C' },
-                    panels: ['console'],
-                    warning: 'T0 is hot.',
-                },
-                {
-                    title: 'Scan model from Touch',
-                    command: 'CARTOGRAPHER_SCAN_CALIBRATE METHOD=touch',
-                    caption: 'T0 touches the bed, then the scan model is rebuilt from that exact contact point.',
-                    scene: { kind: 'touch', tool: 0, note: 'touch, then scan' },
-                    panels: ['console'],
-                    warning: 'T0 is hot.',
-                },
-                {
-                    title: 'Save (Klipper restarts)',
-                    command: 'SAVE_CONFIG',
-                    caption: 'The Touch threshold and scan model are written to printer.cfg and Klipper restarts.',
-                    scene: { kind: 'config', tool: 0 },
-                    panels: ['console'],
-                },
-                restart(
-                    'T0 is on, home, park T0',
-                    'CXM_UNLOAD',
-                    'Tells CXM that T0 is on, homes, then parks T0 so the carriage is empty for the first-layer test.'
-                )
-            )
-        } else {
-            steps.push({
-                title: 'Empty carriage, home',
-                command: 'CXM_SET_TOOL TOOL=-1\nG28',
-                caption:
-                    'There is no carriage switch, so look first: the carriage must be EMPTY (park any hotend by hand into its dock). Then CXM is told it is empty and the printer homes.',
-                scene: { kind: 'jog', tool: 0, note: 'carriage empty' },
-                panels: ['console'],
-                warning: 'Only if the carriage really is empty.',
-            })
-        }
+        steps.push({
+            title: 'Empty carriage, home',
+            command: 'CXM_SET_TOOL TOOL=-1\nG28',
+            caption:
+                'There is no carriage switch, so look first: the carriage must be EMPTY (park any hotend by hand into its dock). Then CXM is told it is empty and the printer homes.',
+            scene: { kind: 'jog', tool: 0, note: 'carriage empty' },
+            panels: ['console'],
+            warning: 'Only if the carriage really is empty.',
+        })
 
         steps.push(...bias('coarse', 0.05, 'coarse'), ...bias('fine', 0.02, 'fine, optional'))
         steps.push(
@@ -974,7 +989,7 @@ export default class PageCxmWizards extends Mixins(CxmMixin) {
     font-family: 'Rajdhani', 'Avenir Next Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif;
     font-size: 16px;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     text-transform: uppercase;
 }
 

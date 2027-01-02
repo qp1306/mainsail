@@ -14,7 +14,7 @@ The Wizards page walks through the first four steps with pictures:
 2. **Test the changes.** `CXM_TEST TOOLS=n CYCLES=5`. Stop with `CXM_TEST_STOP`. Watch the first cycles.
 3. **Camera alignment.** `AXT0`, centre T0 over the camera, `AXT1`, centre T1, and so on. `CXM_CAM_VERIFY` saves the last one.
 4. **Z.** Heat the hotends to 140 C, then `CXM_Z_CALIBRATE APPLY=1`. Check with `CXM_Z_VERIFY`.
-5. **First layer.** Use the "Probe & first layer" wizard, then `CXM_SAVE_Z_BIAS` after a good babystep.
+5. **First layer.** New or changed Cartographer: run the "Cartographer" wizard first. Then use the "Probe & first layer" wizard, then `CXM_SAVE_Z_BIAS` after a good babystep.
 
 ## How the first layer height is made
 
