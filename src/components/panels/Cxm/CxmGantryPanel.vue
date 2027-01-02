@@ -183,11 +183,11 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return points
     }
 
-    // beside the back-left probe point
+    // beside the front-left probe point: the bed mesh label is at the back left
     get qglLabel(): { x: number; y: number } {
-        const topLeft = [...this.qglPoints].sort((a, b) => a.y - b.y || a.x - b.x)[0]
+        const frontLeft = [...this.qglPoints].sort((a, b) => b.y - a.y || a.x - b.x)[0]
 
-        return { x: topLeft.x + 12, y: topLeft.y + 3 }
+        return { x: frontLeft.x + 12, y: frontLeft.y + 3 }
     }
 
     toSvg(x: number, y: number): [number, number] {
