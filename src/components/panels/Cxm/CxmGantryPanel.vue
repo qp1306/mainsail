@@ -16,9 +16,7 @@
                 <!-- bed mesh area and QGL probe points, from [bed_mesh] / [quad_gantry_level] -->
                 <template v-if="mesh">
                     <rect :x="mesh.x" :y="mesh.y" :width="mesh.w" :height="mesh.h" rx="4" class="cxm-mesh" />
-                    <text :x="mesh.x + mesh.w / 2" :y="mesh.y + 14" text-anchor="middle" class="cxm-mesh-lbl">
-                        {{ mesh.label }}
-                    </text>
+                    <text :x="mesh.x + 6" :y="mesh.y + 14" class="cxm-mesh-lbl">{{ mesh.label }}</text>
                 </template>
                 <g
                     v-for="(point, index) in qglPoints"
@@ -168,28 +166,24 @@ export default class CxmGantryPanel extends Mixins(CxmMixin) {
         return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, label }
     }
 
-    // where the bed is measured: [quad_gantry_level] points are nozzle positions, so the
-    // probe offset is added to put them in the same frame as the mesh (probe positions)
+    // where the carriage goes for each point (nozzle positions, no probe offset)
     get qglPoints(): { x: number; y: number }[] {
         const values = this.numbers(this.settings.quad_gantry_level?.points)
-        const probe = this.settings.cartographer
-        const offsetX = Number(probe?.x_offset ?? 0)
-        const offsetY = Number(probe?.y_offset ?? 0)
         const points: { x: number; y: number }[] = []
         for (let i = 0; i + 1 < values.length; i += 2) {
             if (isNaN(values[i]) || isNaN(values[i + 1])) continue
-            const [x, y] = this.toSvg(values[i] + offsetX, values[i + 1] + offsetY)
+            const [x, y] = this.toSvg(values[i], values[i + 1])
             points.push({ x, y })
         }
 
         return points
     }
 
-    // beside the front-left probe point, clear of the bed mesh outline and label
+    // beside the back-left probe point
     get qglLabel(): { x: number; y: number } {
-        const frontLeft = [...this.qglPoints].sort((a, b) => b.y - a.y || a.x - b.x)[0]
+        const topLeft = [...this.qglPoints].sort((a, b) => a.y - b.y || a.x - b.x)[0]
 
-        return { x: frontLeft.x + 12, y: frontLeft.y + 3 }
+        return { x: topLeft.x + 12, y: topLeft.y + 3 }
     }
 
     toSvg(x: number, y: number): [number, number] {
